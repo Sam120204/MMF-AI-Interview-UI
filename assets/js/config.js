@@ -17,5 +17,5 @@ window.MMF_CONFIG = {
   maintainerEmail: 'superday-mmf@example.com',
 
   // Set to false once real cohort data replaces the sample dataset.
-  showSampleBanner: true,
+  showSampleBanner: false,
 };

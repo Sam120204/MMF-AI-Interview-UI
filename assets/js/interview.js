@@ -9,13 +9,14 @@
   const D = window.MMF_DATA;
   const S = window.MMF_STORE;
   const FE = window.FeedbackEngine;
-  const { $, $$, esc, icon, ring, renderMath, toast, trackById, qById } = M;
+  const { $, $$, esc, icon, ring, renderMath, toast, topicById, qById } = M;
+  const topicName = (id) => (id && topicById[id] ? topicById[id].name : 'All topics');
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis;
   const hasMic = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-  const cfg = { track: 'qr', format: 'technical', diff: 'any', length: 3, voiceURI: '', rate: 1 };
+  const cfg = { topic: 'all', length: 3, voiceURI: '', rate: 1 };
   let queued = null;
   let sess = null;
   let audio = {};
@@ -37,8 +38,8 @@
   // SETUP
   // =====================================================
   function renderSetup() {
-    $('#ivTracks').innerHTML = D.tracks.map((t) =>
-      `<button class="track-opt ${t.id === cfg.track ? 'is-active' : ''}" data-t="${t.id}">${icon(t.icon)}${t.name}</button>`).join('');
+    $('#ivTracks').innerHTML = [{ id: 'all', name: 'All topics' }, ...D.topics].map((t) =>
+      `<button class="track-opt ${t.id === cfg.topic ? 'is-active' : ''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
 
     const ok = (b) => `<span class="${b ? 'ok' : 'no'}">${icon(b ? 'check' : 'x')}</span>`;
     $('#ivSupport').innerHTML = `
@@ -49,7 +50,7 @@
 
     const hist = [...S.state.sessions].reverse().slice(0, 5);
     $('#ivHistory').innerHTML = hist.length ? hist.map((s) => `
-      <li><span>${esc(trackById[s.track]?.name || 'Custom')}<small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></span>
+      <li><span>${esc(s.track ? topicName(s.track) : 'Custom')}<small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></span>
       <span class="score-badge ${scoreClass(s.score)}">${s.score.toFixed(1)}</span></li>`).join('')
       : '<li class="muted small">No sessions yet. Your scores will appear here.</li>';
   }
@@ -84,13 +85,11 @@
     renderSetup();
     $('#ivTracks').addEventListener('click', (e) => {
       const b = e.target.closest('[data-t]'); if (!b) return;
-      cfg.track = b.dataset.t;
+      cfg.topic = b.dataset.t;
       $$('#ivTracks .track-opt').forEach((x) => x.classList.toggle('is-active', x === b));
       renderEstimate();
     });
     renderEstimate();
-    bindSegmented('#ivFormat', 'format');
-    bindSegmented('#ivDiff', 'diff');
     bindSegmented('#ivLength', 'length', Number);
     $('#ivVoice').addEventListener('change', (e) => { cfg.voiceURI = e.target.value; });
     $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; });
@@ -98,31 +97,17 @@
     $('#ivStart').addEventListener('click', () => {
       const qs = pickQuestions();
       if (!qs.length) return toast('No questions match these settings yet');
-      start(qs, trackById[cfg.track].name);
+      start(qs, topicName(cfg.topic));
     });
   }
 
+  // Questions come from the MMF bank (mock list + real interviews) and the brain teasers.
   function pickQuestions() {
-    const isBeh = (q) => q.topic === 'behavioral';
-    const diffOk = (q) => cfg.diff === 'any' || q.difficulty === cfg.diff;
-    const tech = shuffle(D.questions.filter((q) => !isBeh(q) && q.tracks.includes(cfg.track) && diffOk(q)));
-    const techLoose = shuffle(D.questions.filter((q) => !isBeh(q) && q.tracks.includes(cfg.track) && !tech.includes(q)));
-    const beh = shuffle(D.questions.filter((q) => isBeh(q) && q.tracks.includes(cfg.track)));
-    const behLoose = shuffle(D.questions.filter((q) => isBeh(q) && !beh.includes(q)));
-    const T = [...tech, ...techLoose];
-    const B = [...beh, ...behLoose];
-    let pool;
-    if (cfg.format === 'technical') pool = T;
-    else if (cfg.format === 'behavioral') pool = B;
-    else {
-      pool = [];
-      while ((T.length || B.length) && pool.length < cfg.length) {
-        if (B.length && pool.length % 3 === 0) pool.push(B.shift());
-        else if (T.length) pool.push(T.shift());
-        else pool.push(B.shift());
-      }
-    }
-    return pool.slice(0, cfg.length);
+    const pool = D.questions.filter((q) => cfg.topic === 'all' || q.topic === cfg.topic);
+    // Prefer the curated mock list, then real interview questions, then brain teasers.
+    const rank = { mock: 0, teaser: 1, interview: 1 };
+    const byKind = shuffle(pool).sort((x, y) => (rank[x.kind] ?? 2) - (rank[y.kind] ?? 2));
+    return shuffle(byKind.slice(0, Math.max(cfg.length * 4, cfg.length))).slice(0, cfg.length);
   }
 
   // =====================================================
@@ -397,8 +382,8 @@
   function renderQuestion(q) {
     const show = $('#ivShowText').checked;
     const label = q.isFollowUp
-      ? `<small><span class="fu-tag">Follow-up</span> · ${esc(M.topicById[q.topic].name)}</small>`
-      : `<small>${esc(M.topicById[q.topic].name)} · ${M.DIFF[q.difficulty]}</small>`;
+      ? `<small><span class="fu-tag">Follow-up</span> · ${esc(topicName(q.topic))}</small>`
+      : `<small>${esc(topicName(q.topic))}${q.firm ? ` · Asked at ${esc(q.firm)}` : ''}</small>`;
     el.question.classList.toggle('is-hidden-text', !show);
     el.question.innerHTML = show
       ? `${label}${q.prompt}`
@@ -522,7 +507,7 @@
     synth?.cancel();
     setState('evaluating');
     el.feedback.innerHTML = `<div class="fb-loading"><div class="spinner"></div>Scoring your answer…</div>`;
-    const res = await FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.track });
+    const res = await FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.topic });
     if (!sess || token !== sess.token) return;
     sess.results[sess.i] = { q, res, text, durationSec };
     renderResult(q, res);
@@ -605,7 +590,7 @@
       return xs.length ? (xs.reduce((a, v) => a + v, 0) / xs.length).toFixed(1) : '—';
     };
     const overall = done.reduce((a, r) => a + r.res.overall, 0) / done.length;
-    S.push('sessions', { date: Date.now(), track: queued ? null : cfg.track, n: done.length, score: +overall.toFixed(1) });
+    S.push('sessions', { date: Date.now(), track: queued ? null : cfg.topic, n: done.length, score: +overall.toFixed(1) });
     const label = sess.label;
     const ids = sess.questions.map((q) => q.id);
     queued = null;

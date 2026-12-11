@@ -7,6 +7,30 @@
   const S = window.MMF_STORE;
   const C = window.MMF_CONFIG || {};
 
+  // ---------- Real question bank (assets/js/bank.js, generated from the MMF PDF) ----------
+  // Mock-list questions feed the mock interview; real interview questions fill the bank page.
+  // Brain teasers still come from data.js.
+  const RB = window.MMF_BANK || { categories: [], mock: [], interviews: [] };
+  const escText = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const fromBank = (x, kind) => ({
+    id: x.id, kind, title: x.text, prompt: `<span class="no-math">${escText(x.text)}</span>`,
+    topic: x.category, difficulty: null, tracks: [], firms: [],
+    firm: x.firm || '', role: x.role || '', round: x.round || '',
+    hint: '', solution: '', followUps: [], keyPoints: [], contributor: 'MMF ’27',
+  });
+  D.topics = [...RB.categories, { id: 'brainteasers', name: 'Brain teasers' }];
+  D.questions = [
+    ...RB.interviews.map((x) => fromBank(x, 'interview')),
+    ...RB.mock.map((x) => fromBank(x, 'mock')),
+    ...D.questions.filter((q) => q.topic === 'brainteasers').map((q) => ({ ...q, kind: 'teaser', firms: [], firm: '', role: '' })),
+  ];
+  const LOGOS = [[/^BMO/, 'bmo'], [/^CIBC/, 'cibc'], [/^Manulife/, 'manulife'], [/^National Bank/, 'nbf'], [/^OMERS/, 'omers'],
+    [/OTPP/, 'otpp'], [/^RBC/, 'rbc'], [/^Scotiabank/, 'scotia'], [/^TD/, 'td']];
+  D.bankFirms = [...new Set(RB.interviews.map((x) => x.firm))].sort((a, b) => a.localeCompare(b)).map((name) => {
+    const hit = LOGOS.find(([re]) => re.test(name));
+    return { name, logo: hit ? `assets/logos/${hit[1]}.png` : null };
+  });
+
   // ---------- helpers ----------
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -17,12 +41,12 @@
   const topicById = byId(D.topics);
   const firmById = byId(D.firms);
   const qById = byId(D.questions);
-  // Brain teasers get their own page; the bank holds the other interview questions.
-  const TEASERS = D.questions.filter((q) => q.topic === 'brainteasers');
-  const BANK = D.questions.filter((q) => q.topic !== 'brainteasers');
+  // Brain teasers get their own page; the bank page holds the real interview questions.
+  const TEASERS = D.questions.filter((q) => q.kind === 'teaser');
+  const BANK = D.questions.filter((q) => q.kind === 'interview');
   const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const DIFF_RANK = { easy: 1, medium: 2, hard: 3 };
-  const pill = (d) => `<span class="pill pill--${d}">${DIFF[d]}</span>`;
+  const pill = (d) => (d ? `<span class="pill pill--${d}">${DIFF[d]}</span>` : '');
   const ring = (pct, label) => `<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="ring-bg" pathLength="100"/><circle cx="18" cy="18" r="15.5" class="ring-fg" pathLength="100" stroke-dasharray="${Math.max(0, Math.min(100, pct))} 100"/></svg><span>${label}</span></div>`;
   const stripTags = (html) => html.replace(/<[^>]+>/g, ' ');
   const fmtDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
@@ -34,6 +58,7 @@
         { left: '$$', right: '$$', display: true },
         { left: '$', right: '$', display: false },
       ],
+      ignoredClasses: ['no-math'],
       throwOnError: false,
     });
   }
@@ -153,29 +178,18 @@
   // =====================================================
   // QUESTION BANK
   // =====================================================
-  const bank = { q: '', tracks: new Set(), topics: new Set(), diffs: new Set(), firm: '', status: 'all', sort: 'newest', filtered: [] };
+  const bank = { q: '', topics: new Set(), firm: '', status: 'all', sort: 'firm', filtered: [] };
   const searchIndex = Object.fromEntries(D.questions.map((q) => [q.id, [
-    q.title, stripTags(q.prompt), topicById[q.topic]?.name, q.round,
-    ...q.firms.map((f) => firmById[f]?.name), ...q.tracks.map((t) => trackById[t]?.name),
+    q.title, q.firm, q.role, q.round, topicById[q.topic]?.name,
   ].join(' ').toLowerCase()]));
 
   function buildFilters() {
-    $('#fTracks').innerHTML = D.tracks.map((t) => `<button class="chip" data-track="${t.id}">${t.name}</button>`).join('');
-    $('#fDiff').innerHTML = Object.entries(DIFF).map(([k, v]) => `<button class="chip" data-diff="${k}">${v}</button>`).join('');
     $('#fTopics').innerHTML = D.topics.filter((t) => t.id !== 'brainteasers').map((t) => {
-      const n = D.questions.filter((q) => q.topic === t.id).length;
+      const n = BANK.filter((q) => q.topic === t.id).length;
       return `<label class="check"><input type="checkbox" value="${t.id}"><span class="check__box">${icon('check')}</span>${t.name}<span class="check__count">${n}</span></label>`;
     }).join('');
-    $('#fFirm').innerHTML = '<option value="">All firms</option>' + D.firms.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+    $('#fFirm').innerHTML = '<option value="">All firms</option>' + D.bankFirms.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
 
-    $('#fTracks').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-track]'); if (!b) return;
-      toggleSet(bank.tracks, b.dataset.track); renderBank();
-    });
-    $('#fDiff').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-diff]'); if (!b) return;
-      toggleSet(bank.diffs, b.dataset.diff); renderBank();
-    });
     $('#fTopics').addEventListener('change', (e) => { toggleSet(bank.topics, e.target.value); renderBank(); });
     $('#fFirm').addEventListener('change', (e) => { bank.firm = e.target.value; renderBank(); });
     $('#fStatus').addEventListener('click', (e) => {
@@ -213,10 +227,9 @@
     });
     $('#activeFilters').addEventListener('click', (e) => {
       const b = e.target.closest('[data-rm]'); if (!b) return;
-      const [kind, v] = b.dataset.rm.split(':');
-      if (kind === 'track') bank.tracks.delete(v);
+      const [kind, ...rest] = b.dataset.rm.split(':');
+      const v = rest.join(':');
       if (kind === 'topic') bank.topics.delete(v);
-      if (kind === 'diff') bank.diffs.delete(v);
       if (kind === 'firm') bank.firm = '';
       if (kind === 'status') bank.status = 'all';
       if (kind === 'q') { bank.q = ''; $('#bankSearch').value = ''; }
@@ -226,7 +239,7 @@
 
   function toggleSet(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
   function resetFilters() {
-    bank.tracks.clear(); bank.topics.clear(); bank.diffs.clear();
+    bank.topics.clear();
     bank.firm = ''; bank.status = 'all'; bank.q = '';
     $('#bankSearch').value = '';
     renderBank();
@@ -235,37 +248,31 @@
   function filterQuestions() {
     const q = bank.q.trim().toLowerCase();
     const list = BANK.filter((x) =>
-      (!bank.tracks.size || x.tracks.some((t) => bank.tracks.has(t))) &&
       (!bank.topics.size || bank.topics.has(x.topic)) &&
-      (!bank.diffs.size || bank.diffs.has(x.difficulty)) &&
-      (!bank.firm || x.firms.includes(bank.firm)) &&
+      (!bank.firm || x.firm === bank.firm) &&
       (bank.status === 'all' ||
         (bank.status === 'solved' && S.has('solved', x.id)) ||
         (bank.status === 'todo' && !S.has('solved', x.id)) ||
         (bank.status === 'saved' && S.has('saved', x.id))) &&
       (!q || q.split(/\s+/).every((w) => searchIndex[x.id].includes(w))));
+    const order = Object.fromEntries(D.topics.map((t, i) => [t.id, i]));
     const sorters = {
-      newest: (a, b) => b.added.localeCompare(a.added),
-      asked: (a, b) => b.asked - a.asked,
-      'diff-asc': (a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || b.asked - a.asked,
-      'diff-desc': (a, b) => DIFF_RANK[b.difficulty] - DIFF_RANK[a.difficulty] || b.asked - a.asked,
+      firm: () => 0, // the bank is already grouped by firm, role and round
+      topic: (a, b) => order[a.topic] - order[b.topic],
     };
-    return list.sort(sorters[bank.sort]);
+    return list.sort(sorters[bank.sort] || sorters.firm);
   }
 
   function qCard(x) {
     const solved = S.has('solved', x.id);
     const saved = S.has('saved', x.id);
-    const firms = x.firms.map((f) => firmById[f]?.name).filter(Boolean);
     return `<article class="qcard ${solved ? 'is-solved' : ''}" data-qid="${x.id}" tabindex="0">
       <div class="qcard__main">
-        <div class="qcard__meta">${pill(x.difficulty)}<span class="tag">${topicById[x.topic].name}</span>
-          <span>${esc(firms[0] || '')}${firms.length > 1 ? ` +${firms.length - 1}` : ''}</span><span class="sep"></span><span>${esc(x.round)}</span><span class="sep"></span><span>${x.year}</span></div>
+        <div class="qcard__meta"><span class="tag">${esc(topicById[x.topic].name)}</span>
+          <span>${esc(x.firm)}</span>${x.role ? `<span class="sep"></span><span>${esc(x.role)}</span>` : ''}${x.round ? `<span class="sep"></span><span>${esc(x.round)}</span>` : ''}</div>
         <h3 class="qcard__title">${esc(x.title)}</h3>
-        <p class="qcard__prompt">${x.prompt}</p>
       </div>
       <div class="qcard__side">
-        <div class="qcard__asked"><b>${x.asked}×</b>reported</div>
         <div class="qcard__actions">
           <button class="mini-btn mini-btn--solved ${solved ? 'is-on' : ''}" data-act="solved" title="${solved ? 'Solved' : 'Mark solved'}" aria-pressed="${solved}" aria-label="Mark solved">${icon('check')}</button>
           <button class="mini-btn ${saved ? 'is-on' : ''}" data-act="saved" title="${saved ? 'Saved' : 'Save'}" aria-pressed="${saved}" aria-label="Save">${icon('bookmark')}</button>
@@ -276,17 +283,13 @@
 
   function renderBank() {
     bank.filtered = filterQuestions();
-    $$('#fTracks .chip').forEach((b) => b.classList.toggle('is-active', bank.tracks.has(b.dataset.track)));
-    $$('#fDiff .chip').forEach((b) => b.classList.toggle('is-active', bank.diffs.has(b.dataset.diff)));
     $$('#fTopics input').forEach((i) => { i.checked = bank.topics.has(i.value); });
     $('#fFirm').value = bank.firm;
     $$('#fStatus button').forEach((b) => b.classList.toggle('is-active', b.dataset.v === bank.status));
 
     const chips = [
-      ...[...bank.tracks].map((v) => [`track:${v}`, trackById[v].name]),
-      ...[...bank.diffs].map((v) => [`diff:${v}`, DIFF[v]]),
       ...[...bank.topics].map((v) => [`topic:${v}`, topicById[v].name]),
-      ...(bank.firm ? [[`firm:${bank.firm}`, firmById[bank.firm].name]] : []),
+      ...(bank.firm ? [[`firm:${bank.firm}`, bank.firm]] : []),
       ...(bank.status !== 'all' ? [[`status:${bank.status}`, { todo: 'To do', solved: 'Solved', saved: 'Saved' }[bank.status]]] : []),
       ...(bank.q.trim() ? [[`q:`, `“${bank.q.trim()}”`]] : []),
     ];
@@ -313,41 +316,38 @@
     const next = pool[i + 1];
     const solved = S.has('solved', x.id);
     const saved = S.has('saved', x.id);
-    const firms = x.firms.map((f) => firmById[f]).filter(Boolean);
-    const related = D.questions
-      .filter((o) => o.id !== x.id && (o.topic === x.topic || o.tracks.some((t) => x.tracks.includes(t))))
-      .sort((a, b) => (b.topic === x.topic) - (a.topic === x.topic) || b.asked - a.asked)
-      .slice(0, 3);
+    const related = pool.filter((o) => o.id !== x.id && o.topic === x.topic).slice(0, 3);
+    const isTeaser = x.kind === 'teaser';
     return `<article class="qd">
       <header class="qd__head">
-        <div class="qcard__meta">${pill(x.difficulty)}<span class="tag tag--accent">${topicById[x.topic].name}</span>${x.tracks.length < D.tracks.length ? x.tracks.map((t) => `<span class="tag">${trackById[t].name}</span>`).join('') : '<span class="tag">All tracks</span>'}</div>
-        <h2 class="qd__title" id="modalTitle">${esc(x.title)}</h2>
-        <div class="qcard__meta" style="margin-top:12px">${icon('building')}<span>${firms.length ? esc(firms.map((f) => f.name).join(', ')) : 'Classic'}</span><span class="sep"></span><span>${esc(x.round)}</span><span class="sep"></span><span>${x.year}</span><span class="sep"></span><span>Reported ${x.asked}×</span></div>
+        <div class="qcard__meta">${pill(x.difficulty)}<span class="tag tag--accent">${esc(topicById[x.topic].name)}</span></div>
+        <h2 class="qd__title" id="modalTitle">${isTeaser ? esc(x.title) : 'Interview question'}</h2>
+        ${x.firm ? `<div class="qcard__meta" style="margin-top:12px">${icon('building')}<span>${esc(x.firm)}</span>${x.role ? `<span class="sep"></span><span>${esc(x.role)}</span>` : ''}${x.round ? `<span class="sep"></span><span>${esc(x.round)}</span>` : ''}</div>` : ''}
       </header>
       <div class="qd__body">
         <div class="qd__prompt">${x.prompt}</div>
-        <div class="reveal reveal--hint is-locked">
+        ${x.hint ? `<div class="reveal reveal--hint is-locked">
           <button class="reveal__head" data-reveal>${icon('bulb')} Hint <span class="reveal__hint">Click to reveal</span></button>
           <div class="reveal__body">${x.hint}</div>
-        </div>
-        <div class="reveal reveal--solution is-locked">
+        </div>` : ''}
+        ${x.solution ? `<div class="reveal reveal--solution is-locked">
           <button class="reveal__head" data-reveal>${icon('check')} Solution <span class="reveal__hint">Try it first, then click to reveal</span></button>
           <div class="reveal__body">${x.solution}</div>
-        </div>
+        </div>` : '<p class="muted small">No model answer yet. Practise it out loud, then write your answer in your notes.</p>'}
         ${x.followUps?.length ? `<div><div class="qd__section-title">Likely follow-ups</div><ul class="followups">${x.followUps.map((f) => `<li>${f}</li>`).join('')}</ul></div>` : ''}
         <div class="notes">
           <label class="qd__section-title" for="qNotes" style="display:block">Your notes</label>
           <textarea class="input" id="qNotes" rows="3" placeholder="Your approach, mistakes to avoid, how you'd say it in an interview…">${esc(S.state.notes[x.id] || '')}</textarea>
           <div class="notes__foot"><span id="qNotesStatus">${S.state.notes[x.id] ? 'Saved' : ''}</span><span>Private to you, saved on this device</span></div>
         </div>
-        ${related.length ? `<div><div class="qd__section-title">Related questions</div><ul class="mini-q-list">${related.map((o) => `<li><button data-go="${o.id}"><span>${esc(o.title)}</span><span class="muted small">${topicById[o.topic].name}</span>${pill(o.difficulty)}</button></li>`).join('')}</ul></div>` : ''}
+        ${related.length ? `<div><div class="qd__section-title">Related questions</div><ul class="mini-q-list">${related.map((o) => `<li><button data-go="${o.id}"><span>${esc(o.title)}</span><span class="muted small">${esc(o.firm || topicById[o.topic].name)}</span>${pill(o.difficulty)}</button></li>`).join('')}</ul></div>` : ''}
       </div>
       <footer class="qd__foot">
         <button class="btn btn--sm btn--ghost ${solved ? 'is-on' : ''}" data-act="solved">${icon('check')} ${solved ? 'Solved' : 'Mark solved'}</button>
         <button class="btn btn--sm btn--ghost ${saved ? 'is-on' : ''}" data-act="saved">${icon('bookmark')} ${saved ? 'Saved' : 'Save'}</button>
         <button class="btn btn--sm btn--primary" data-act="practice">${icon('mic')} Practise out loud</button>
         <span class="spacer"></span>
-        <span class="qd__credit">Shared by ${esc(x.contributor)}</span>
+        <span class="qd__credit">${isTeaser ? 'Classic brain teaser' : `Shared by ${esc(x.contributor)}`}</span>
         <button class="icon-btn" data-nav="prev" data-go="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'} aria-label="Previous question">${icon('arrow-left')}</button>
         <button class="icon-btn" data-nav="next" data-go="${next ? next.id : ''}" ${next ? '' : 'disabled'} aria-label="Next question">${icon('arrow-right')}</button>
       </footer>
@@ -403,7 +403,6 @@
 
   viewHandlers.questions = {
     enter(sub, params) {
-      if (params.has('track')) { bank.tracks = new Set([params.get('track')]); }
       if (params.has('status')) { bank.status = params.get('status'); }
       if (params.has('topic')) { bank.topics = new Set([params.get('topic')]); }
       if (params.has('firm')) { bank.firm = params.get('firm'); }
@@ -457,7 +456,6 @@
     question: [
       { name: 'title', label: 'Short title', type: 'text', full: true, required: true, placeholder: 'e.g. Expected flips until two heads in a row' },
       { name: 'prompt', label: 'The question', type: 'textarea', full: true, required: true, rows: 4, placeholder: 'As close to word-for-word as you remember…', hint: 'LaTeX is supported: wrap maths in $…$' },
-      { name: 'track', label: 'Track', type: 'select', required: true, options: D.tracks.map((t) => [t.id, t.name]) },
       { name: 'topic', label: 'Topic', type: 'select', required: true, options: D.topics.map((t) => [t.id, t.name]) },
       { name: 'firm', label: 'Firm', type: 'text', required: true, list: 'firmList', placeholder: 'Start typing…' },
       { name: 'role', label: 'Role', type: 'text', placeholder: 'e.g. Quant Trader Intern' },
@@ -513,7 +511,7 @@
       const q = { id: 'preview', title: d.title, prompt: esc(d.prompt), hint: '', solution: esc(d.solution || '—').replace(/\n/g, '<br>'),
         difficulty: d.difficulty, topic: d.topic, tracks: [d.track], firms: [], round: d.round, year: d.year, asked: 1, contributor: d.cohort };
       return `<div class="qd"><header class="qd__head">
-        <div class="qcard__meta">${pill(q.difficulty)}<span class="tag tag--accent">${topicById[q.topic].name}</span><span class="tag">${trackById[q.track].name}</span></div>
+        <div class="qcard__meta">${pill(q.difficulty)}<span class="tag tag--accent">${topicById[q.topic].name}</span></div>
         <h2 class="qd__title" id="modalTitle">${esc(q.title)}</h2>
         <div class="qcard__meta" style="margin-top:12px">${icon('building')}<span>${esc(d.firm)}</span><span class="sep"></span><span>${esc(q.round)}</span><span class="sep"></span><span>${esc(q.year)}</span></div></header>
         <div class="qd__body"><div class="qd__prompt">${q.prompt}</div>

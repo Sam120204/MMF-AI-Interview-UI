@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Superday · UofT MMF Interview Prep</title>
   <meta name="description" content="Interview questions, answers and practice tools collected by students of the University of Toronto Master of Mathematical Finance program." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 2h16a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H14l-6.5 5v-5.2A6 6 0 0 1 2 19V8a6 6 0 0 1 6-6z' fill='%232B54E0'/%3E%3Cpath d='M21 8.5H11.5l5 5-5 5H21' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7.5 22a8.5 8.5 0 0 1 17 0z' fill='%232B54E0'/%3E%3Cpath d='M16 6.5v3M6.4 10.4l2.1 2.1M25.6 10.4l-2.1 2.1' fill='none' stroke='%23F2B544' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M3.5 26h25' fill='none' stroke='%232B54E0' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=4" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=5" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -26,10 +26,11 @@
   <!-- Icon sprite (Lucide-style, MIT) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <!-- Superday mark: a speech bubble (the interview) holding a sigma (the maths) -->
+      <!-- Superday mark: the sun rising over a horizon, no frame. The horizon uses currentColor. -->
       <symbol id="logo" viewBox="0 0 32 32">
-        <path d="M8 2h16a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H14l-6.5 5v-5.2A6 6 0 0 1 2 19V8a6 6 0 0 1 6-6z" fill="#2B54E0"/>
-        <path d="M21 8.5H11.5l5 5-5 5H21" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 22a8.5 8.5 0 0 1 17 0z" fill="#2B54E0"/>
+        <path d="M16 6.5v3M6.4 10.4l2.1 2.1M25.6 10.4l-2.1 2.1" fill="none" stroke="#F2B544" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3.5 26h25" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
       </symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
       <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
@@ -142,7 +143,7 @@
       <div class="container section section--tight">
         <div class="bento">
           <a class="bento-card bento-card--tall" href="#/interview">
-            <img src="https://images.unsplash.com/photo-1758691737278-3af15b37af48?auto=format&fit=crop&q=80&w=1200" alt="" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1715217033213-1f928870dd11?auto=format&fit=crop&q=80&w=1200" alt="University College, University of Toronto" loading="lazy" />
             <div class="bento-card__body">
               <h3>Mock interview</h3>
               <p>Answer out loud. Get scored on the key points.</p>
@@ -150,7 +151,7 @@
             </div>
           </a>
           <a class="bento-card" href="#/questions">
-            <img src="https://images.unsplash.com/photo-1596496181871-9681eacf9764?auto=format&fit=crop&q=80&w=900" alt="" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1696380118282-2fc7a09632d3?auto=format&fit=crop&q=80&w=900" alt="Convocation Hall, University of Toronto" loading="lazy" />
             <div class="bento-card__body">
               <h3>Interview questions</h3>
               <p><b id="homeQCount"></b> questions reported by MMF students.</p>
@@ -181,21 +182,13 @@
       <div class="container">
         <header class="page-head">
           <h1 class="display">Interview questions.</h1>
-          <p class="lede lede--wide">Asked in real interviews. Try each one before you reveal the hint.</p>
+          <p class="lede lede--wide">Questions MMF ’27 students were asked in real interviews, by firm, role and round.</p>
         </header>
 
         <div class="bank">
           <aside class="bank__filters" id="bankFilters" aria-label="Filters">
             <div class="progress-mini" id="bankProgress"></div>
 
-            <div class="filter-group">
-              <h4>Track</h4>
-              <div class="chip-set" id="fTracks"></div>
-            </div>
-            <div class="filter-group">
-              <h4>Difficulty</h4>
-              <div class="chip-set" id="fDiff"></div>
-            </div>
             <div class="filter-group">
               <h4>Topic</h4>
               <div class="check-list" id="fTopics"></div>
@@ -225,10 +218,8 @@
               </label>
               <button class="btn btn--subtle bank__filter-toggle" id="filterToggle"><svg class="i"><use href="#i-filter"/></svg> Filters</button>
               <select class="select select--compact" id="bankSort" aria-label="Sort">
-                <option value="newest">Newest</option>
-                <option value="asked">Most asked</option>
-                <option value="diff-asc">Easiest first</option>
-                <option value="diff-desc">Hardest first</option>
+                <option value="firm">By firm</option>
+                <option value="topic">By topic</option>
               </select>
               <button class="btn btn--ghost" id="randomQ"><svg class="i"><use href="#i-shuffle"/></svg> Random</button>
             </div>
@@ -254,29 +245,12 @@
         <div class="iv-setup" id="ivSetup">
           <div class="card card--pad iv-config">
             <div class="iv-step">
-              <div class="iv-step__label"><span>1</span> Choose a track</div>
+              <div class="iv-step__label"><span>1</span> Choose a topic</div>
               <div class="track-radio" id="ivTracks"></div>
             </div>
             <div class="iv-row">
               <div class="iv-step">
-                <div class="iv-step__label"><span>2</span> Format</div>
-                <div class="segmented" id="ivFormat">
-                  <button data-v="technical" class="is-active">Technical</button>
-                  <button data-v="behavioral">Behavioural</button>
-                  <button data-v="mixed">Mixed</button>
-                </div>
-              </div>
-              <div class="iv-step">
-                <div class="iv-step__label"><span>3</span> Difficulty</div>
-                <div class="segmented" id="ivDiff">
-                  <button data-v="any" class="is-active">Any</button>
-                  <button data-v="easy">Easy</button>
-                  <button data-v="medium">Medium</button>
-                  <button data-v="hard">Hard</button>
-                </div>
-              </div>
-              <div class="iv-step">
-                <div class="iv-step__label"><span>4</span> Length</div>
+                <div class="iv-step__label"><span>2</span> Length</div>
                 <div class="segmented" id="ivLength">
                   <button data-v="3" class="is-active">3 Qs</button>
                   <button data-v="5">5 Qs</button>
@@ -474,13 +448,14 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="assets/js/config.js?v=6"></script>
+  <script defer src="assets/js/config.js?v=7"></script>
   <script defer src="assets/js/data.js?v=6"></script>
   <script defer src="assets/js/store.js?v=6"></script>
   <script defer src="assets/js/feedback.js?v=6"></script>
-  <script defer src="assets/js/app.js?v=6"></script>
-  <script defer src="assets/js/interview.js?v=6"></script>
+  <script defer src="assets/js/bank.js?v=2"></script>
+  <script defer src="assets/js/app.js?v=7"></script>
+  <script defer src="assets/js/interview.js?v=7"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
-  <script defer src="assets/js/magic.js?v=3"></script>
+  <script defer src="assets/js/magic.js?v=4"></script>
 </body>
 </html>
