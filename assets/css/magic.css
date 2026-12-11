@@ -1,0 +1,185 @@
+/* =========================================================
+   Simple layout + a few Magic UI effects (https://magicui.design),
+   rewritten in plain CSS. Loaded after styles.css.
+   Effects kept on purpose: Word Rotate, Shimmer Button, Bento Grid,
+   Magic Card, Marquee, Blur Fade, Text Animate, Ripple, Confetti,
+   Theme Toggler, Pulsating mic.
+   ========================================================= */
+
+/* ---------- Home hero: copy + one real photo ---------- */
+.home-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center;
+  padding-top: 64px; padding-bottom: 24px;
+}
+.home-hero__title { font-size: clamp(40px, 5.2vw, 66px); line-height: 1.04; letter-spacing: -0.04em; }
+.home-hero__copy .lede { margin-top: 18px; font-size: 18px; color: var(--ink-2); }
+.home-hero__copy .hero__ctas { justify-content: flex-start; margin-top: 28px; }
+.home-hero__photo { margin: 0; aspect-ratio: 5 / 4; border-radius: var(--r-xl); overflow: hidden; background: var(--surface-2); }
+.home-hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Word Rotate (no clipping, one solid accent) ---------- */
+.mu-rotate { display: inline-block; color: var(--accent); }
+.mu-rotate__word { display: inline-block; transition: transform .45s var(--ease), opacity .35s, filter .45s; }
+.mu-rotate__word.is-out { transform: translateY(-40%); opacity: 0; filter: blur(6px); }
+.mu-rotate__word.is-pre { transform: translateY(40%); opacity: 0; filter: blur(6px); transition: none; }
+
+/* ---------- Shimmer Button ---------- */
+.mu-shimmer { position: relative; overflow: hidden; isolation: isolate; }
+.mu-shimmer::before {
+  content: ""; position: absolute; z-index: -2; left: 50%; top: 50%;
+  width: 200%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 300deg, color-mix(in srgb, var(--bg) 80%, transparent) 345deg, transparent 360deg);
+  animation: mu-spin 3s linear infinite;
+}
+.mu-shimmer::after { content: ""; position: absolute; z-index: -1; inset: 1.5px; border-radius: inherit; background: inherit; }
+@keyframes mu-spin { to { rotate: 360deg; } }
+
+/* ---------- Interactive Hover Button ---------- */
+.mu-hover-btn .i { transition: transform .3s var(--ease); }
+.mu-hover-btn:hover .i { transform: translateX(4px); }
+
+/* ---------- Bento Grid with photos ---------- */
+.bento { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 240px 240px; gap: 16px; }
+.bento-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: flex-end;
+  border-radius: var(--r-xl); background: #0B1324; color: #fff;
+}
+.bento-card--tall { grid-row: span 2; }
+.bento-card img {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+  transition: transform .7s var(--ease);
+}
+.bento-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top, rgba(8, 12, 24, .88) 0%, rgba(8, 12, 24, .45) 45%, rgba(8, 12, 24, .05) 100%);
+}
+.bento-card:hover img { transform: scale(1.04); }
+.bento-card__body { position: relative; z-index: 1; padding: 24px; transition: transform .35s var(--ease); transform: translateY(30px); }
+.bento-card:hover .bento-card__body, .bento-card:focus-visible .bento-card__body { transform: none; }
+.bento-card h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.bento-card--tall h3 { font-size: 28px; }
+.bento-card p { margin-top: 6px; font-size: 15px; color: rgba(255, 255, 255, .78); max-width: 38ch; }
+.bento-card p b { color: #fff; font-weight: 600; }
+.bento-card__cta {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+  font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .3s;
+}
+.bento-card__cta .i { width: 15px; height: 15px; }
+.bento-card:hover .bento-card__cta, .bento-card:focus-visible .bento-card__cta { opacity: 1; }
+
+/* ---------- Magic Card spotlight (bento + question cards) ---------- */
+.qcard { position: relative; }
+.mu-spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, .14), transparent 70%);
+  opacity: 0; transition: opacity .3s;
+}
+.qcard.mu-spot::after { background: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), var(--accent-soft), transparent 70%); }
+.mu-spot:hover::after { opacity: 1; }
+
+/* ---------- Marquee (employer logos, no cards) ---------- */
+.mu-marquee-wrap { padding-top: 40px; }
+.mu-marquee-wrap__label { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 18px; }
+.mu-marquee {
+  --gap: 44px; --duration: 45s;
+  display: flex; gap: var(--gap); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.mu-marquee__track { display: flex; align-items: center; gap: var(--gap); flex-shrink: 0; min-width: 100%; justify-content: space-around; animation: mu-marquee var(--duration) linear infinite; }
+.mu-marquee:hover .mu-marquee__track { animation-play-state: paused; }
+@keyframes mu-marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
+.mu-logo { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 14px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.mu-logo img { width: 30px; height: 30px; border-radius: 7px; object-fit: contain; background: #fff; filter: grayscale(1); opacity: .85; transition: filter .25s, opacity .25s; }
+.mu-logo:hover img { filter: none; opacity: 1; }
+
+/* ---------- Home: one-line call to action (no band, no card) ---------- */
+.home-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.home-cta p { font-size: 17px; color: var(--ink-2); }
+.home-cta b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Brain teasers page ---------- */
+.page-head--photo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: center; }
+.page-head__img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-xl); display: block; }
+.bt-count { margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--ink-3); }
+.bt-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.bt-row {
+  display: flex; align-items: center; gap: 18px; padding: 18px 8px;
+  border-bottom: 1px solid var(--line); transition: background .15s, padding .2s var(--ease);
+}
+.bt-row:hover { background: var(--surface); padding-left: 14px; }
+.bt-row__n { font-size: 13px; font-weight: 600; color: var(--ink-3); width: 24px; font-variant-numeric: tabular-nums; }
+.bt-row__title { flex: 1; font-size: 16.5px; font-weight: 600; }
+.bt-row__check { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line-2); color: transparent; }
+.bt-row__check .i { width: 14px; height: 14px; }
+.bt-row.is-solved .bt-row__check { background: var(--pos); border-color: var(--pos); color: #fff; }
+
+/* ---------- Footer: one row ---------- */
+.footer__simple { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; }
+.footer__links { display: flex; gap: 22px; flex-wrap: wrap; margin-left: auto; }
+.footer__links a { font-size: 14px; color: var(--ink-2); }
+.footer__links a:hover { color: var(--ink); }
+.footer__note { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+.footer__note a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Ripple Button ---------- */
+.btn { position: relative; overflow: hidden; }
+.mu-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: currentColor; opacity: .22; transform: scale(0);
+  animation: mu-ripple .6s ease-out forwards;
+}
+@keyframes mu-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------- Pulsating Button (idle mic) ---------- */
+.ctrl--mic { position: relative; }
+.ctrl--mic:not(.is-recording)::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  animation: mu-pulse 1.8s ease-out infinite;
+}
+@keyframes mu-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+
+/* ---------- Text Animate (page titles blur in word by word) ---------- */
+.mu-word { display: inline-block; white-space: pre; }
+.mu-words-in .mu-word { animation: mu-blur-in .6s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes mu-blur-in { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } }
+
+/* ---------- Blur Fade (scroll reveal + page enter) ---------- */
+.sd-reveal { filter: blur(6px); transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease); }
+.sd-reveal.is-in { filter: none; }
+@keyframes sd-enter { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ---------- Confetti canvas ---------- */
+.mu-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200; }
+
+/* ---------- Animated Theme Toggler (View Transitions) ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- Brand ---------- */
+.brand__mark { border-radius: 0; }
+
+@media (max-width: 900px) {
+  .home-hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+  .home-hero__photo { aspect-ratio: 16 / 9; }
+  .bento { grid-template-columns: 1fr; grid-template-rows: 280px 220px 220px; }
+  .bento-card--tall { grid-row: auto; }
+  .bento-card__body { transform: none; }
+  .bento-card__cta { opacity: 1; }
+  .page-head--photo { grid-template-columns: 1fr; }
+  .page-head__img { display: none; }
+  .footer__links { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-shimmer::before, .mu-marquee__track, .ctrl--mic::after, .mu-words-in .mu-word { animation: none !important; }
+  .sd-reveal { filter: none; }
+  .bento-card__body { transform: none; }
+  .bento-card__cta { opacity: 1; }
+}

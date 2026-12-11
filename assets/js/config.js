@@ -1,0 +1,21 @@
+/**
+ * Site configuration. Edit these values to wire the site up to real services.
+ */
+window.MMF_CONFIG = {
+  // POST endpoint that grades mock-interview answers with an LLM.
+  // Leave null to use the built-in, on-device heuristic grader (assets/js/feedback.js).
+  // Request body:  { question, transcript, durationSec, track }
+  // Expected JSON: same shape as FeedbackEngine.evaluate() returns.
+  feedbackEndpoint: null,
+
+  // Where contribution-form submissions are sent (e.g. a Google Apps Script web app,
+  // Formspree endpoint, or a serverless function that opens a GitHub PR).
+  // Leave null to show the JSON so contributors can paste it into an issue / email.
+  submissionEndpoint: null,
+
+  // Shown in the contribute flow when submissionEndpoint is null.
+  maintainerEmail: 'superday-mmf@example.com',
+
+  // Set to false once real cohort data replaces the sample dataset.
+  showSampleBanner: true,
+};
