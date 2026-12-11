@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=13" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=15" />
   <link rel="stylesheet" href="assets/css/magic.css?v=18" />
 
   <script>
@@ -56,6 +56,7 @@
       <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></symbol>
       <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M18.9 13.9A7 7 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 11.3 5.5M12 19v3"/><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v3a3 3 0 0 0 5.1 2.1"/></symbol>
       <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.5 12.8 12.8 0 0 0 2.8.7 2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.2 4.2 2 2 0 0 1 5.2 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9.1 9.9"/><path d="M22 2 2 22"/></symbol>
       <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
       <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
@@ -349,45 +350,36 @@
                 <span class="call__chip" id="ivTrackTag"></span>
                 <span class="call__chip" id="ivProgress"></span>
               </div>
-              <div class="call__center">
-                <div class="call__orb">
-                  <div class="call__ripple" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
-                  <div class="siri siri--call" id="ivOrb" aria-hidden="true">
-                    <div class="siri__bloom"></div>
-                    <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
-                  </div>
-                </div>
-                <span class="call__name">AI interviewer</span>
-                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
-              </div>
-              <div class="call__self" aria-label="You">
-                <span class="call__avatar" id="ivSelfAvatar">You</span>
-                <span class="call__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="call__selfname">You</span>
-              </div>
-              <div class="call__controls">
-                <button class="call__btn" id="ivPlay" title="Read the question aloud" aria-label="Read the question aloud"><svg class="i"><use href="#i-volume"/></svg><span hidden>Read aloud</span></button>
-                <button class="call__btn call__btn--mic" id="ivMic" title="Answer out loud" aria-label="Answer out loud"><svg class="i i--mic"><use href="#i-mic"/></svg><svg class="i i--stop"><use href="#i-stop"/></svg></button>
-                <button class="call__btn" id="ivType" title="Type your answer" aria-label="Type your answer"><svg class="i"><use href="#i-keyboard"/></svg><span hidden>Type</span></button>
-                <button class="call__btn call__btn--end" id="ivEnd" title="End the interview" aria-label="End the interview"><svg class="i"><use href="#i-phone-off"/></svg></button>
-              </div>
-            </section>
 
-            <section class="card iv-qcard">
-              <div class="iv-qcard__head">
-                <h2 class="iv-qcard__title" id="ivQNum">Question 1</h2>
-                <div class="iv-qcard__meta" id="ivQMeta"></div>
-              </div>
-              <div class="iv-question" id="ivQuestion"></div>
-              <div class="star" id="ivStar" hidden></div>
-              <div class="iv-transcript" id="ivTranscriptWrap">
-                <div class="iv-transcript__head">
-                  <span>Your answer</span>
-                  <button class="btn btn--primary btn--sm" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
+              <!-- The interviewer, in the corner tile -->
+              <div class="call__ai">
+                <div class="siri siri--call" id="ivOrb" aria-hidden="true">
+                  <div class="siri__bloom"></div>
+                  <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
                 </div>
-                <div class="iv-transcript__body" id="ivTranscript"><span class="muted">Tap the mic and your words will appear here…</span></div>
-                <textarea class="iv-typed" id="ivTyped" rows="5" placeholder="Type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$ or $$\int_0^T \sigma\,dW_t$$" hidden></textarea>
-                <div class="iv-preview" id="ivPreview" hidden></div>
+                <span class="call__ainame">AI interviewer</span>
+              </div>
+
+              <!-- The big screen: the question -->
+              <div class="call__screen">
+                <p class="call__eyebrow"><span id="ivQNum">Question 1</span><span id="ivQMeta"></span></p>
+                <div class="call__question" id="ivQuestion"></div>
+                <div class="star star--call" id="ivStar" hidden></div>
+              </div>
+
+              <!-- Live captions of your answer, and the controls -->
+              <div class="call__bottom">
+                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
+                <div class="call__captions" id="ivTranscriptWrap">
+                  <div class="call__caption" id="ivTranscript"></div>
+                  <textarea class="call__typed" id="ivTyped" rows="3" placeholder="Voice isn't available, so type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$." hidden></textarea>
+                  <div class="iv-preview" id="ivPreview" hidden></div>
+                </div>
+                <div class="call__controls">
+                  <button class="call__btn call__btn--mic" id="ivMic" title="Unmute and answer" aria-label="Unmute and answer"><svg class="i i--mic"><use href="#i-mic-off"/></svg><svg class="i i--stop"><use href="#i-mic"/></svg></button>
+                  <button class="call__submit" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
+                  <button class="call__btn call__btn--end" id="ivEnd" title="Leave the interview" aria-label="Leave the interview"><svg class="i"><use href="#i-phone-off"/></svg></button>
+                </div>
               </div>
             </section>
           </div>
@@ -568,7 +560,7 @@
   <script defer src="assets/js/bank.js?v=2"></script>
   <script defer src="assets/js/app.js?v=11"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=14"></script>
+  <script defer src="assets/js/interview.js?v=16"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>

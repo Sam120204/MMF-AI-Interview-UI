@@ -24,8 +24,8 @@
 
   const el = {
     setup: $('#ivSetup'), session: $('#ivSession'), summary: $('#ivSummary'),
-    status: $('#ivStatus'), question: $('#ivQuestion'), mic: $('#ivMic'), type: $('#ivType'),
-    play: $('#ivPlay'), star: $('#ivStar'), preview: $('#ivPreview'),
+    status: $('#ivStatus'), question: $('#ivQuestion'), mic: $('#ivMic'),
+    star: $('#ivStar'), preview: $('#ivPreview'),
     call: $('#ivCall'), qlist: $('#ivQList'), qcount: $('#ivQCount'), qnum: $('#ivQNum'), qmeta: $('#ivQMeta'), tabs: $('#ivTabs'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
     feedback: $('#ivFeedback'), timer: $('#ivTimer'), progress: $('#ivProgress'), trackTag: $('#ivTrackTag'),
   };
@@ -355,8 +355,6 @@
   // SESSION FLOW
   // =====================================================
   function start(questions, label) {
-    const name = S.state.user?.name || '';
-    $('#ivSelfAvatar').textContent = name ? name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : 'You';
     sess = {
       questions, label, i: 0, results: [], startedAt: Date.now(), token: 0,
       finalText: '', interim: '', typed: !SR, listening: false, speakMs: 0, listenStart: 0, typedStart: 0, rec: null,
@@ -427,12 +425,12 @@
     sess.state = s;
     const msg = {
       asking: `${icon('volume')} Reading the question…`,
-      ready: 'Your turn. Tap the mic when you\'re ready.',
-      listening: '<span class="rec"></span> Listening… tap to pause',
-      paused: 'Paused. Tap the mic to continue, or submit.',
+      ready: 'You\'re muted. Unmute when you\'re ready to answer.',
+      listening: '<span class="rec"></span> Listening… mute when you\'re done',
+      paused: 'Muted. Unmute to keep going, or submit your answer.',
       typing: `${icon('keyboard')} Type your answer, then submit.`,
       evaluating: 'Evaluating your answer…',
-      reviewed: `${icon('check')} Review your feedback`,
+      reviewed: `${icon('check')} Scored. Your feedback is on the right.`,
     }[s];
     if (el.status.dataset.s !== s) {
       el.status.dataset.s = s;
@@ -440,11 +438,8 @@
     }
     el.mic.classList.toggle('is-recording', s === 'listening');
     el.mic.disabled = s === 'evaluating' || s === 'reviewed' || !SR;
-    el.play.disabled = s === 'evaluating' || s === 'reviewed';
-    const playLabel = s === 'asking' ? 'Stop reading' : 'Read the question aloud';
-    el.play.title = playLabel; el.play.setAttribute('aria-label', playLabel);
-    el.play.classList.toggle('is-on', s === 'asking');
-    el.type.disabled = s === 'evaluating' || s === 'reviewed';
+    const micLabel = s === 'listening' ? 'Mute' : 'Unmute and answer';
+    el.mic.title = micLabel; el.mic.setAttribute('aria-label', micLabel);
     el.typed.disabled = s === 'evaluating' || s === 'reviewed';
     el.submit.disabled = !(['listening', 'paused', 'typing', 'ready'].includes(s) && answerText().length > 0);
     if (s === 'evaluating') setOrb('thinking');
@@ -505,16 +500,12 @@
   function renderQuestion(q) {
     const show = $('#ivShowText').checked;
     const label = '';
-    el.qnum.textContent = q.isFollowUp ? 'Follow-up question' : `Question ${sess.i + 1}`;
-    el.qmeta.innerHTML = [
-      `<span class="chip">${esc(topicName(q.topic))}</span>`,
-      q.firm ? `<span class="chip">${icon('building')} ${esc(q.firm)}</span>` : '',
-      q.round ? `<span class="chip">${esc(q.round)}</span>` : '',
-    ].join('');
+    el.qnum.textContent = q.isFollowUp ? 'Follow-up' : `Question ${sess.i + 1}`;
+    el.qmeta.textContent = [topicName(q.topic), q.firm, q.round].filter(Boolean).map((x) => ` · ${x}`).join('');
     el.question.classList.toggle('is-hidden-text', !show);
     el.question.innerHTML = show
       ? `${label}${q.prompt}`
-      : `Question text hidden. Tap Read aloud to hear it. <button class="btn btn--subtle btn--sm" style="margin-left:8px" id="ivReveal">Show text</button>`;
+      : `The question is being read to you. <button class="call__reveal" id="ivReveal">Show it on screen</button>`;
     renderMath(el.question);
     $('#ivReveal')?.addEventListener('click', () => {
       el.question.classList.remove('is-hidden-text');
@@ -589,7 +580,8 @@
     const fillerRe = new RegExp(`\\b(${FE.FILLERS.map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`, 'gi');
     const final = esc(sess.finalText).replace(fillerRe, '<mark>$1</mark>');
     const interim = sess.interim ? `<span class="interim">${esc(sess.interim)}</span>` : '';
-    el.transcript.innerHTML = final || interim ? final + interim : '<span class="muted">Your words will appear here as you speak…</span>';
+    el.transcript.innerHTML = final || interim ? final + interim : '';
+    el.transcript.hidden = sess.typed || !(final || interim);
     el.transcript.scrollTop = el.transcript.scrollHeight;
     updateStar();
     if (['listening', 'paused', 'ready', 'typing'].includes(sess.state)) el.submit.disabled = answerText().length === 0;
@@ -598,10 +590,8 @@
   function setTyping(on) {
     sess.typed = on;
     el.typed.hidden = !on;
-    el.transcript.hidden = on;
+    el.transcript.hidden = on || !answerText();
     renderPreview();
-    el.type.classList.toggle('is-on', on);
-    $('span', el.type).textContent = on && SR ? 'Voice' : 'Type';
     const pace = $('#lvPaceWrap');
     if (pace) pace.hidden = on;
   }
@@ -847,22 +837,6 @@
     if (!sess) return;
     if (sess.listening) { await stopListening(); setState('paused'); }
     else { sess.token++; stopSpeaking(); startListening(); }
-  });
-  el.play.addEventListener('click', () => {
-    if (!sess) return;
-    if (sess.state === 'asking') { sess.token++; stopSpeaking(); yourTurn(); return; }
-    readAloud();
-  });
-  el.type.addEventListener('click', async () => {
-    if (!sess) return;
-    if (sess.typed && SR) {
-      setTyping(false);
-      sess.finalText = el.typed.value.trim() ? el.typed.value.trim() + ' ' : '';
-      renderTranscript();
-      startListening();
-    } else {
-      switchToTyping();
-    }
   });
   el.typed.addEventListener('input', () => {
     if (!sess) return;
