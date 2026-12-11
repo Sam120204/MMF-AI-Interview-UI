@@ -472,7 +472,7 @@
     el.star.innerHTML = `
       <div class="star__head"><span>Answer with STAR</span><span>about 90 seconds</span></div>
       <ol class="star__grid">${STAR_PARTS.map((p) => `
-        <li class="star__part" data-k="${p.k}" style="flex-grow:${p.sec}">
+        <li class="star__part" data-k="${p.k}">
           <div class="star__top"><b>${p.l}</b><span>${p.name}</span><em>~${p.sec}s</em></div>
           <p>${esc(p.hint)}</p>
         </li>`).join('')}</ol>`;
@@ -657,7 +657,7 @@
       <div class="fb__body">
         <div class="fb-score">${ring(r.overall * 10, `${r.overall.toFixed(1)}`)}<div><h5>${verdict(r.overall)}</h5><p>${r.metrics.words} words · ${fmt(r.metrics.seconds)}${r.metrics.wpm && !sess.typed ? ` · ${r.metrics.wpm} wpm` : ''}</p></div></div>
         <div class="rubric">${Object.entries(r.scores).map(([k, v]) => `
-          <div class="rubric__row"><span>${labels[k]}${v == null ? ' <span class="muted small">(not scored for follow-ups)</span>' : ''}</span><b>${fmtScore(v)}</b><div class="rubric__bar"><span data-w="${(v || 0) * 10}"></span></div></div>`).join('')}</div>
+          <div class="rubric__row"><span>${labels[k]}${v == null ? ` <span class="muted small">(${q.isFollowUp ? 'not scored for follow-ups' : 'no key points for this question'})</span>` : ''}</span><b>${fmtScore(v)}</b><div class="rubric__bar"><span data-w="${(v || 0) * 10}"></span></div></div>`).join('')}</div>
         ${r.star ? `<div><div class="fb__label"><span>STAR breakdown</span></div>
           <ul class="star-fb">${STAR_PARTS.map((p) => { const x = r.star[p.k]; return `<li><b class="star-fb__l ${scoreClass(x.score)}">${p.l}</b><div><span>${p.name} <em>${x.score.toFixed(1)}</em></span><p>${esc(x.note)}</p></div></li>`; }).join('')}</ul></div>` : ''}
         ${r.keyPoints?.length ? `<div><div class="fb__label"><span>Key points</span><span>${r.keyPoints.filter((k) => k.hit).length}/${r.keyPoints.length}</span></div>

@@ -13,11 +13,16 @@ window.MMF_OPENAI = (() => {
   const masked = () => { const k = getKey(); return k ? `${k.slice(0, 7)}…${k.slice(-4)}` : ''; };
 
   async function call(path, body, key = getKey()) {
-    const res = await fetch(`${API}${path}`, {
-      method: body ? 'POST' : 'GET',
-      headers: { Authorization: `Bearer ${key}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(`${API}${path}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { Authorization: `Bearer ${key}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) {
+      throw new Error('could not reach OpenAI');
+    }
     if (!res.ok) {
       let msg = `OpenAI returned ${res.status}`;
       try { msg = (await res.json()).error?.message || msg; } catch (e) { /* not JSON */ }

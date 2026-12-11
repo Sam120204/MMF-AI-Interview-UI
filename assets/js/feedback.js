@@ -23,6 +23,7 @@ window.FeedbackEngine = (() => {
   const SIGNPOSTS = ['first', 'second', 'then', 'next', 'finally', 'so the', 'therefore', 'because', 'assume', 'let ', 'which means',
     'in other words', 'to summarize', 'to summarise', 'overall', 'the answer', 'step', 'given that', 'condition', 'in summary'];
 
+  const STAR = ['situation', 'task', 'action', 'result'];
   const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 
@@ -122,12 +123,20 @@ window.FeedbackEngine = (() => {
     if (concision < 0.5 && ratio < 0.45) improvements.push('The answer was quite short. Explain why, not just what.');
     if (concision < 0.8 && ratio > 1.3) improvements.push('The answer ran long. Lead with the conclusion, then justify it.');
 
-    return { overall, scores, keyPoints, strengths: strengths.slice(0, 3), improvements: improvements.slice(0, 3), metrics: m, source: 'heuristic' };
+    let star = null;
+    if (question.topic === 'behavioral') {
+      const seen = starLive(transcript);
+      star = Object.fromEntries(STAR.map((k) => [k, seen[k]
+        ? { score: 7, note: 'Covered.' }
+        : { score: 2, note: { situation: 'Open with where and when this happened.', task: 'Say what you were responsible for.', action: 'Walk through what you did, step by step.', result: 'Finish with the outcome and what you learned.' }[k] }]));
+      const gap = STAR.find((k) => !seen[k]);
+      if (gap) improvements.unshift(`Your answer was missing the ${gap[0].toUpperCase()}${gap.slice(1)} part of STAR.`);
+    }
+    return { overall, scores, keyPoints, star, strengths: strengths.slice(0, 3), improvements: improvements.slice(0, 3), metrics: m, source: 'heuristic' };
   }
 
   const plainText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   const num = (v) => (v == null || Number.isNaN(+v) ? null : Math.max(0, Math.min(10, +(+v).toFixed(1))));
-  const STAR = ['situation', 'task', 'action', 'result'];
 
   // Grades with the visitor's own OpenAI key. Returns the same shape as heuristic().
   async function openai({ question, transcript, durationSec, typed }) {

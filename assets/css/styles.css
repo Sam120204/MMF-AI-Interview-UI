@@ -2031,8 +2031,8 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 /* ---------- Mock interview: STAR board for behavioural questions ---------- */
 .star { margin: 14px 22px 0; }
 .star__head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
-.star__grid { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.star__part { flex-basis: 0; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); transition: border-color .2s, background .2s; }
+.star__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.star__part { min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); transition: border-color .2s, background .2s; }
 .star__top { display: flex; align-items: baseline; gap: 6px; }
 .star__top b { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
 .star__top span { font-size: 13px; font-weight: 600; }
@@ -2056,8 +2056,7 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 .iv-question .katex-display { margin: .6em 0; overflow-x: auto; overflow-y: hidden; }
 
 @media (max-width: 640px) {
-  .star__grid { flex-wrap: wrap; }
-  .star__part { flex: 1 1 calc(50% - 4px) !important; }
+  .star__grid { grid-template-columns: 1fr 1fr; }
   .iv-head { padding: 14px 16px; }
   .iv-key { padding: 20px; }
   .iv-key__form { flex-direction: column; }
