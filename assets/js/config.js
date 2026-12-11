@@ -12,6 +12,8 @@ window.MMF_CONFIG = {
   // These are the models it calls with that key.
   openaiModel: 'gpt-4o-mini',          // grading and follow-up questions
   openaiTtsModel: 'gpt-4o-mini-tts',   // the interviewer's voice
+  // false: any key is accepted (for testing). true: the key is checked with OpenAI before it's saved.
+  validateOpenAIKey: false,
 
   // Where contribution-form submissions are sent (e.g. a Google Apps Script web app,
   // Formspree endpoint, or a serverless function that opens a GitHub PR).

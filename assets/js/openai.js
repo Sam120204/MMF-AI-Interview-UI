@@ -10,7 +10,7 @@ window.MMF_OPENAI = (() => {
   const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
   const setKey = (k) => { try { localStorage.setItem(KEY, k); } catch (e) { /* storage off */ } };
   const clearKey = () => { try { localStorage.removeItem(KEY); } catch (e) { /* storage off */ } };
-  const masked = () => { const k = getKey(); return k ? `${k.slice(0, 7)}…${k.slice(-4)}` : ''; };
+  const masked = () => { const k = getKey(); return !k ? '' : k.length < 16 ? 'Saved' : `${k.slice(0, 7)}…${k.slice(-4)}`; };
 
   async function call(path, body, key = getKey()) {
     let res;

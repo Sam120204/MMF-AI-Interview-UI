@@ -90,17 +90,21 @@
       const key = $('#ivKeyInput').value.trim();
       const btn = $('#ivKeySave');
       err.hidden = true;
-      if (!/^sk-[A-Za-z0-9_\-]{20,}$/.test(key)) {
-        err.textContent = 'That doesn\'t look like an OpenAI key. It should start with "sk-".';
+      if (!key) {
+        err.textContent = 'Paste your OpenAI key first.';
         err.hidden = false;
         return;
       }
-      btn.disabled = true;
-      btn.firstChild.textContent = 'Checking… ';
-      const r = await AI.validate(key);
-      btn.disabled = false;
-      btn.firstChild.textContent = 'Save and continue ';
-      if (!r.ok) { err.textContent = r.msg; err.hidden = false; return; }
+      // While the site is in testing, any key is accepted so the interview can be tried.
+      // Set validateOpenAIKey: true in config.js to check keys with OpenAI before saving.
+      if ((window.MMF_CONFIG || {}).validateOpenAIKey) {
+        btn.disabled = true;
+        btn.firstChild.textContent = 'Checking… ';
+        const r = await AI.validate(key);
+        btn.disabled = false;
+        btn.firstChild.textContent = 'Save and continue ';
+        if (!r.ok) { err.textContent = r.msg; err.hidden = false; return; }
+      }
       AI.setKey(key);
       $('#ivKeyInput').value = '';
       $('#ivKey').hidden = true;
