@@ -661,6 +661,263 @@ class MedianStream:
         { label: 'Gets 12', kw: ['12', 'twelve'] },
       ],
     },
+    {
+      id: 'bt-wait-for-six', title: 'Rolling until you see a 6',
+      tracks: ['qt', 'qr', 'st'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 8,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'You roll a fair six-sided die until a 6 comes up. On average, how many rolls does it take?',
+      hint: 'Each roll is a success with probability 1/6. Or write an equation for the expected value.',
+      solution: tex`<p>Let $E$ be the expected number of rolls. The first roll is a 6 with probability $1/6$; otherwise you are back where you started, one roll down:</p>
+        <p>$$E = 1 + \tfrac{5}{6}E \;\Rightarrow\; E = 6.$$</p>
+        <p>This is the mean of a geometric distribution, $1/p$. <strong>6 rolls.</strong></p>`,
+      followUps: ['How many rolls on average until you have seen all six faces?'],
+      keyPoints: [
+        { label: 'Sets up E = 1 + (5/6)E or uses 1/p', kw: ['1/p', 'geometric', '5/6', 'recursive', 'equation'] },
+        { label: 'Gets 6', kw: ['6', 'six'] },
+      ],
+    },
+    {
+      id: 'bt-two-heads-in-a-row', title: 'Flipping until two heads in a row',
+      tracks: ['qt', 'qr', 'st'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 9,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'You flip a fair coin until you get two heads in a row. What is the expected number of flips?',
+      hint: 'Condition on how the first one or two flips go.',
+      solution: tex`<p>Let $E$ be the expected number of flips from the start.</p>
+        <ul><li>First flip tails (prob $1/2$): you have used 1 flip and start over.</li>
+        <li>Heads then tails (prob $1/4$): 2 flips used, start over.</li>
+        <li>Heads then heads (prob $1/4$): done in 2 flips.</li></ul>
+        <p>$$E = \tfrac12(1+E) + \tfrac14(2+E) + \tfrac14\cdot 2 \;\Rightarrow\; \tfrac14E = \tfrac32 \;\Rightarrow\; E = 6.$$</p>
+        <p><strong>6 flips.</strong> (Waiting for heads then tails takes only 4. Ask why they differ.)</p>`,
+      followUps: ['What about three heads in a row?', 'Why is HT faster on average than HH?'],
+      keyPoints: [
+        { label: 'Conditions on the first flips', kw: ['condition', 'first flip', 'tails', 'start over', 'recursion'] },
+        { label: 'Gets 6', kw: ['6', 'six'] },
+      ],
+    },
+    {
+      id: 'bt-reroll-die', title: 'Roll a die, with one chance to reroll',
+      tracks: ['qt', 'qr'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 11,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'You roll a die and are paid the number showing, in dollars. After seeing the first roll you may roll once more, but then you must take the second result. What is the game worth with the best strategy?',
+      hint: 'Work backwards. What is the second roll worth on average?',
+      solution: tex`<p>The second roll is worth $3.5$ on average. So keep the first roll if it beats $3.5$ (a 4, 5 or 6) and reroll otherwise.</p>
+        <p>$$\tfrac36\cdot\tfrac{4+5+6}{3} + \tfrac36\cdot 3.5 = 2.5 + 1.75 = 4.25.$$</p>
+        <p><strong>The game is worth 4.25 dollars.</strong></p>`,
+      followUps: ['What if you get two rerolls?', 'How much would you pay to play?'],
+      keyPoints: [
+        { label: 'Works backwards from the last roll (3.5)', kw: ['3.5', 'backward', 'backwards', 'last roll'] },
+        { label: 'Keeps 4, 5 or 6', kw: ['4, 5', 'four', 'keep', 'threshold', 'above 3.5'] },
+        { label: 'Gets 4.25', kw: ['4.25', '17/4'] },
+      ],
+    },
+    {
+      id: 'bt-monty-hall', title: 'The Monty Hall problem',
+      tracks: ['qt', 'qr', 'st', 'risk'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 10,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'There are three doors: a car is behind one and goats are behind the other two. You pick a door. The host, who knows where the car is, opens another door to show a goat, then offers to let you switch. Should you?',
+      hint: 'What is the chance your first pick was right?',
+      solution: tex`<p>Your first pick is right with probability $1/3$, and the host's action doesn't change that. The remaining $2/3$ now sits on the one other closed door.</p>
+        <p><strong>Switch: you win with probability 2/3</strong> instead of 1/3.</p>`,
+      followUps: ['What if the host opened a door at random and it happened to show a goat?', 'What about 100 doors with 98 opened?'],
+      keyPoints: [
+        { label: 'First pick wins 1/3 of the time', kw: ['1/3', 'one third'] },
+        { label: 'Switch wins 2/3', kw: ['2/3', 'two thirds', 'switch'] },
+        { label: 'Uses that the host knows', kw: ['host knows', 'knows where', 'information'] },
+      ],
+    },
+    {
+      id: 'bt-two-children', title: 'Two children, at least one a boy',
+      tracks: ['qt', 'qr', 'st'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 7,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'A family has two children. You learn that at least one of them is a boy. What is the probability that both are boys?',
+      hint: 'List the equally likely families.',
+      solution: tex`<p>The equally likely families are BB, BG, GB, GG. "At least one boy" rules out GG, leaving three, of which one is BB.</p>
+        <p><strong>1/3.</strong> (If instead you are told the <em>older</em> child is a boy, the answer is 1/2.)</p>`,
+      followUps: ['What if you meet one of the children at random and it is a boy?'],
+      keyPoints: [
+        { label: 'Lists BB, BG, GB, GG', kw: ['bb', 'bg', 'gb', 'gg', 'four'] },
+        { label: 'Gets 1/3', kw: ['1/3', 'one third'] },
+      ],
+    },
+    {
+      id: 'bt-ants-triangle', title: 'Three ants on a triangle',
+      tracks: ['qt', 'qr', 'st'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 6,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'Three ants sit on the corners of a triangle. Each picks a direction at random and walks along an edge. What is the probability that no two ants collide?',
+      hint: 'When do they avoid each other?',
+      solution: tex`<p>There are $2^3 = 8$ equally likely choices. The ants only avoid each other if all walk clockwise or all walk anticlockwise: 2 cases.</p>
+        <p><strong>2/8 = 1/4.</strong> With $n$ ants on an $n$-gon it is $2/2^n$.</p>`,
+      followUps: ['What about n ants on an n-sided polygon?'],
+      keyPoints: [
+        { label: 'Counts 8 outcomes', kw: ['8', 'eight', '2^3'] },
+        { label: 'All same direction', kw: ['same direction', 'clockwise'] },
+        { label: 'Gets 1/4', kw: ['1/4', 'quarter', '25%'] },
+      ],
+    },
+    {
+      id: 'bt-broken-stick', title: 'Breaking a stick into a triangle',
+      tracks: ['qr', 'qt', 'st'], topic: 'brainteasers', difficulty: 'hard',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 6,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'You break a stick at two points chosen uniformly at random. What is the probability that the three pieces can form a triangle?',
+      hint: 'A triangle needs every piece to be shorter than half the stick.',
+      solution: tex`<p>Take the stick as $[0,1]$ and the break points as $x, y$ uniform on the unit square. The pieces form a triangle exactly when no piece is longer than $1/2$.</p>
+        <p>For $x &lt; y$ that means $x &lt; \tfrac12$, $y &gt; \tfrac12$ and $y - x &lt; \tfrac12$: a triangle of area $1/8$. The case $y &lt; x$ gives another $1/8$.</p>
+        <p><strong>1/4.</strong></p>`,
+      followUps: ['What if you break the stick once, then break the longer piece at random?'],
+      keyPoints: [
+        { label: 'Each piece under half', kw: ['half', '1/2', 'triangle inequality'] },
+        { label: 'Uses the unit square', kw: ['unit square', 'area', 'geometric'] },
+        { label: 'Gets 1/4', kw: ['1/4', 'quarter', '25%'] },
+      ],
+    },
+    {
+      id: 'bt-birthday', title: 'The birthday problem',
+      tracks: ['qt', 'qr', 'st', 'risk'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 8,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'How many people do you need in a room for the chance that two share a birthday to be more than 50%?',
+      hint: 'Work out the chance that everyone has a different birthday.',
+      solution: tex`<p>The chance all $n$ birthdays differ is $\prod_{k=0}^{n-1}\frac{365-k}{365} \approx e^{-n(n-1)/730}$.</p>
+        <p>This drops below $1/2$ when $n(n-1)/730 &gt; \ln 2$, i.e. $n(n-1) &gt; 506$. <strong>23 people</strong> (about 50.7%).</p>`,
+      followUps: ['How many people until someone shares your birthday?'],
+      keyPoints: [
+        { label: 'Uses the complement (all different)', kw: ['complement', 'all different', 'no two', 'distinct'] },
+        { label: 'Gets 23', kw: ['23', 'twenty-three', 'twenty three'] },
+      ],
+    },
+    {
+      id: 'bt-coupon-die', title: 'Rolling until you see every face',
+      tracks: ['qr', 'qt', 'st'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 7,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'You roll a fair die until each of the six faces has appeared at least once. What is the expected number of rolls?',
+      hint: 'Split the wait into stages: the wait for a new face when you have seen k faces.',
+      solution: tex`<p>With $k$ faces seen, a new face comes up with probability $(6-k)/6$, so that stage takes $6/(6-k)$ rolls on average.</p>
+        <p>$$E = \tfrac66 + \tfrac65 + \tfrac64 + \tfrac63 + \tfrac62 + \tfrac61 = 6\left(1 + \tfrac12 + \cdots + \tfrac16\right) = 14.7.$$</p>
+        <p><strong>14.7 rolls.</strong> This is the coupon collector problem.</p>`,
+      followUps: ['Roughly how does this grow for an n-sided die?'],
+      keyPoints: [
+        { label: 'Splits into geometric stages', kw: ['stage', 'geometric', '6/5', 'new face'] },
+        { label: 'Harmonic sum', kw: ['harmonic', '1 + 1/2', 'coupon'] },
+        { label: 'Gets 14.7', kw: ['14.7', '147/10'] },
+      ],
+    },
+    {
+      id: 'bt-trailing-zeros', title: 'Zeros at the end of 100!',
+      tracks: ['qt', 'qd'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 6,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'How many zeros are at the end of 100 factorial (100 × 99 × … × 1)?',
+      hint: 'Each trailing zero needs a factor of 10 = 2 × 5. Which factor is scarcer?',
+      solution: tex`<p>There are far more 2s than 5s, so count factors of 5: $\lfloor 100/5 \rfloor + \lfloor 100/25 \rfloor = 20 + 4$.</p>
+        <p><strong>24 zeros.</strong></p>`,
+      followUps: ['How many trailing zeros does 1000! have?'],
+      keyPoints: [
+        { label: 'Counts factors of 5', kw: ['5', 'five', 'fives'] },
+        { label: 'Includes 25, 50, 75, 100 twice', kw: ['25', 'twice', 'extra'] },
+        { label: 'Gets 24', kw: ['24', 'twenty-four', 'twenty four'] },
+      ],
+    },
+    {
+      id: 'bt-poisoned-wine', title: 'One poisoned bottle in 1000',
+      tracks: ['qt', 'qd', 'qr'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 8,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'One of 1000 bottles of wine is poisoned. Anyone who drinks even a drop shows symptoms in exactly 24 hours. You have 24 hours. What is the smallest number of testers you need to find the bottle?',
+      hint: 'Each tester gives one yes-or-no answer. How many answers do you need?',
+      solution: tex`<p>Number the bottles 0 to 999 in binary, which needs 10 bits since $2^{10} = 1024 \ge 1000$. Tester $i$ drinks from every bottle whose bit $i$ is 1.</p>
+        <p>After 24 hours, the testers who show symptoms spell out the poisoned bottle's number in binary. <strong>10 testers.</strong></p>`,
+      followUps: ['What if you have two rounds of 24 hours?', 'What if two bottles are poisoned?'],
+      keyPoints: [
+        { label: 'Uses binary labels', kw: ['binary', 'bit', 'bits'] },
+        { label: '2^10 = 1024', kw: ['1024', '2^10', 'log'] },
+        { label: 'Gets 10', kw: ['10', 'ten'] },
+      ],
+    },
+    {
+      id: 'bt-three-switches', title: 'Three switches, one bulb',
+      tracks: ['qt', 'qr', 'qd', 'risk', 'st', 'struct', 'am'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 5,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'Three switches outside a closed room control one bulb inside. You can flip the switches as you like, but you may enter the room only once. How do you find which switch controls the bulb?',
+      hint: 'A bulb gives you more than on or off.',
+      solution: tex`<p>Turn switch 1 on for a few minutes, then turn it off and turn switch 2 on. Go in.</p>
+        <p><strong>On: switch 2. Off but warm: switch 1. Off and cold: switch 3.</strong></p>`,
+      followUps: ['How would you do it with four switches?'],
+      keyPoints: [
+        { label: 'Uses the heat of the bulb', kw: ['warm', 'hot', 'heat'] },
+        { label: 'Leaves one switch on for a while', kw: ['few minutes', 'wait', 'for a while'] },
+      ],
+    },
+    {
+      id: 'bt-mislabelled-boxes', title: 'Three mislabelled boxes of fruit',
+      tracks: ['qt', 'qr', 'qd', 'risk', 'st', 'struct', 'am'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 6,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'Three boxes are labelled "Apples", "Oranges" and "Apples and oranges". Every label is wrong. You may take one fruit from one box without looking inside. How do you label all three boxes correctly?',
+      hint: 'Which box can you be sure is not mixed?',
+      solution: tex`<p>Take a fruit from the box labelled "Apples and oranges". Its label is wrong, so it holds only one kind: the fruit you draw tells you which.</p>
+        <p>Say it is an apple. The box labelled "Oranges" can't be oranges and can't be apples now, so it is mixed. The last box is oranges. <strong>One draw is enough.</strong></p>`,
+      followUps: [],
+      keyPoints: [
+        { label: 'Draws from the "mixed" box', kw: ['mixed', 'apples and oranges', 'both'] },
+        { label: 'Deduces the other two', kw: ['deduce', 'remaining', 'must be', 'therefore'] },
+      ],
+    },
+    {
+      id: 'bt-two-guards', title: 'Two doors, two guards',
+      tracks: ['qt', 'qr', 'qd', 'risk', 'st', 'struct', 'am'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 5,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'Two doors: one leads out, one does not. One guard always tells the truth and the other always lies, but you do not know which is which. You may ask one guard one yes-or-no question. What do you ask?',
+      hint: 'Make both guards give the same answer.',
+      solution: tex`<p>Point at a door and ask either guard: <em>"If I asked the other guard whether this door leads out, would he say yes?"</em></p>
+        <p>The truthful guard reports the liar's false answer; the liar lies about the truthful guard's true answer. Either way the reply is wrong. <strong>Do the opposite of what they say.</strong></p>`,
+      followUps: ['Can you find a question whose answer you can take at face value?'],
+      keyPoints: [
+        { label: 'Asks about the other guard', kw: ['other guard', 'would he say', 'would the other'] },
+        { label: 'Takes the opposite answer', kw: ['opposite', 'other door', 'reverse'] },
+      ],
+    },
+    {
+      id: 'bt-rope-around-earth', title: 'A rope around the Earth',
+      tracks: ['qt', 'qr', 'qd'], topic: 'brainteasers', difficulty: 'easy',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 4,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'A rope is tied tightly around the equator. You add 1 metre to its length and lift it evenly all the way round. How high off the ground is it?',
+      hint: 'Compare the two circumferences.',
+      solution: tex`<p>$2\pi(R + h) = 2\pi R + 1$, so $h = 1/(2\pi) \approx 0.16$ m.</p>
+        <p><strong>About 16 cm</strong>, whatever the size of the planet.</p>`,
+      followUps: ['What if you pull the rope up at a single point instead?'],
+      keyPoints: [
+        { label: 'Sets up 2π(R+h) = 2πR + 1', kw: ['2pi', '2π', 'circumference'] },
+        { label: 'Gets about 16 cm', kw: ['16', '0.16', '1/(2pi)', '1/2π'] },
+        { label: 'Notes it does not depend on R', kw: ['independent', 'does not depend', "doesn't depend", 'any size'] },
+      ],
+    },
+    {
+      id: 'bt-russian-roulette', title: 'Spin again or not?',
+      tracks: ['qt', 'qr', 'st', 'risk'], topic: 'brainteasers', difficulty: 'medium',
+      firms: [], round: 'Brain teaser', year: 2026, asked: 7,
+      contributor: 'Classic', added: '2026-12-11',
+      prompt: 'A six-chamber revolver has two bullets in adjacent chambers. The cylinder is spun and the first pull of the trigger is empty. Before the next pull, is it better to spin the cylinder again or not?',
+      hint: 'Given an empty chamber, where in the cycle could you be?',
+      solution: tex`<p>Of the four empty chambers, exactly one is followed by a bullet. So without spinning, the next chamber is empty with probability $3/4$.</p>
+        <p>Spinning gives $4/6 = 2/3$. <strong>Don't spin: 3/4 beats 2/3.</strong></p>`,
+      followUps: ['What if the two bullets were not next to each other?'],
+      keyPoints: [
+        { label: 'Not spinning: 3/4', kw: ['3/4', 'three quarters', '75%'] },
+        { label: 'Spinning: 2/3', kw: ['2/3', '4/6', 'two thirds'] },
+        { label: "Don't spin", kw: ["don't spin", 'do not spin', 'not spin', 'pull again'] },
+      ],
+    },
   ];
 
   const experiences = [
