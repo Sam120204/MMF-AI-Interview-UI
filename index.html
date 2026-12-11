@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="assets/css/styles.css?v=7" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=12" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=13" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -102,6 +102,7 @@
         <a href="#/interview" data-route="interview">Mock interview</a>
         <a href="#/questions" data-route="questions">Interview questions</a>
         <a href="#/brainteasers" data-route="brainteasers">Brain teasers</a>
+        <a href="#/contribute" data-route="contribute" class="nav__menu-only">Add a question</a>
       </nav>
 
       <div class="nav__actions">
@@ -118,7 +119,8 @@
           <svg class="i"><use href="#i-user"/></svg>
         </a>
         <button class="icon-btn nav__menu" id="menuToggle" aria-label="Open menu" aria-expanded="false">
-          <svg class="i"><use href="#i-menu"/></svg>
+          <svg class="i i--open"><use href="#i-menu"/></svg>
+          <svg class="i i--close"><use href="#i-x"/></svg>
         </button>
       </div>
     </div>
@@ -476,13 +478,6 @@
 
   <footer class="footer">
     <div class="container footer__simple">
-      <a class="brand" href="#/home" aria-label="Superday home"><svg class="brand__mark" aria-hidden="true"><use href="#logo"/></svg><span class="brand__text">Superday</span></a>
-      <nav class="footer__links" aria-label="Footer">
-        <a href="#/interview">Mock interview</a>
-        <a href="#/questions">Interview questions</a>
-        <a href="#/brainteasers">Brain teasers</a>
-        <a href="#/contribute">Add a question</a>
-      </nav>
       <div class="footer__bottom">
         <p class="footer__note">© <span id="year"></span> Superday. Run by UofT students. Not affiliated with the University of Toronto or any employer.</p>
         <a class="mmf-logo mmf-logo--footer" href="https://www.mmf.utoronto.ca/" target="_blank" rel="noopener" title="UofT Master of Mathematical Finance"><img src="assets/logos/mmf-uoft.png" alt="University of Toronto, Master of Mathematical Finance" width="1600" height="226" /></a>
