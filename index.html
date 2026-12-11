@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=8" />
   <link rel="stylesheet" href="assets/css/magic.css?v=16" />
 
   <script>
@@ -250,8 +250,26 @@
           <p class="lede">Answer out loud. Get scored on the key points.</p>
         </header>
 
+        <!-- OpenAI key -->
+        <div class="iv-key card card--pad" id="ivKey" hidden>
+          <h2 class="iv-key__title">Connect your OpenAI key</h2>
+          <p class="iv-key__lede">The interviewer uses OpenAI to read questions aloud, grade your answers and ask follow-ups. You pay OpenAI directly for what you use; a session usually costs a few cents.</p>
+          <ol class="iv-key__steps">
+            <li>Sign in at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.</li>
+            <li>Click <b>Create new secret key</b> and copy it. It starts with <code>sk-</code>.</li>
+            <li>Add a few dollars of credit under <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener">Billing</a>. New accounts can't call the API without it.</li>
+            <li>Paste the key below.</li>
+          </ol>
+          <form class="iv-key__form" id="ivKeyForm" autocomplete="off">
+            <input class="input" id="ivKeyInput" type="password" placeholder="sk-..." spellcheck="false" autocomplete="off" aria-label="OpenAI API key" />
+            <button class="btn btn--primary" id="ivKeySave" type="submit">Save and continue <svg class="i"><use href="#i-arrow-right"/></svg></button>
+          </form>
+          <p class="iv-key__err" id="ivKeyErr" role="alert" hidden></p>
+          <p class="muted small">Your key is saved only in this browser and is sent only to <code>api.openai.com</code>. Remove it any time from the setup screen. Step-by-step help: <a href="https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key" target="_blank" rel="noopener">Where do I find my OpenAI API key?</a></p>
+        </div>
+
         <!-- Setup -->
-        <div class="iv-setup" id="ivSetup">
+        <div class="iv-setup" id="ivSetup" hidden>
           <div class="card card--pad iv-config">
             <div class="iv-step">
               <div class="iv-step__label"><span>1</span> Choose a topic</div>
@@ -271,17 +289,25 @@
               <summary>Interviewer settings</summary>
               <div class="iv-advanced__grid">
                 <label class="field">
-                  <span class="field__label">Voice</span>
-                  <select class="select" id="ivVoice"><option value="">Default voice</option></select>
+                  <span class="field__label">Interviewer voice</span>
+                  <select class="select" id="ivVoice">
+                    <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
+                    <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
+                  </select>
                 </label>
                 <label class="field">
                   <span class="field__label">Speaking rate <output id="ivRateOut">1.0×</output></span>
                   <input type="range" id="ivRate" min="0.7" max="1.3" step="0.05" value="1" />
                 </label>
                 <label class="switch">
+                  <input type="checkbox" id="ivAutoRead" />
+                  <span class="switch__track"></span>
+                  <span>Read each question aloud automatically</span>
+                </label>
+                <label class="switch">
                   <input type="checkbox" id="ivAutoMic" checked />
                   <span class="switch__track"></span>
-                  <span>Start the mic automatically after each question</span>
+                  <span>Start the mic after a question is read</span>
                 </label>
                 <label class="switch">
                   <input type="checkbox" id="ivShowText" checked />
@@ -293,11 +319,15 @@
             <div class="iv-start">
               <button class="btn btn--primary btn--lg" id="ivStart"><svg class="i"><use href="#i-mic"/></svg> Start interview</button>
               <span class="iv-estimate" id="ivEstimate"></span>
-              <span class="muted small" style="flex-basis:100%">Audio never leaves your browser.</span>
+              <span class="muted small" style="flex-basis:100%">Speech is transcribed in your browser. Only the text of your answer is sent to OpenAI for grading.</span>
             </div>
           </div>
 
           <aside class="iv-aside">
+            <div class="card card--pad">
+              <h4 class="card__title">OpenAI key</h4>
+              <div class="iv-keyrow"><code id="ivKeyMasked"></code><button class="btn btn--subtle btn--sm" id="ivKeyRemove">Remove</button></div>
+            </div>
             <div class="card card--pad">
               <h4 class="card__title">Browser check</h4>
               <ul class="support-list" id="ivSupport"></ul>
@@ -323,15 +353,22 @@
               </div>
             </div>
 
-            <div class="iv-orb-wrap">
-              <canvas id="ivOrb" class="iv-orb" width="320" height="320"></canvas>
-              <div class="iv-status" id="ivStatus">Getting ready…</div>
+            <div class="iv-head">
+              <div class="siri" id="ivOrb" aria-hidden="true">
+                <div class="siri__bloom"></div>
+                <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+              </div>
+              <div class="iv-head__text">
+                <span class="iv-head__who">Interviewer</span>
+                <div class="iv-status" id="ivStatus">Getting ready…</div>
+              </div>
+              <button class="btn btn--ghost btn--sm" id="ivPlay"><svg class="i"><use href="#i-volume"/></svg> <span>Read aloud</span></button>
             </div>
 
             <div class="iv-question" id="ivQuestion"></div>
+            <div class="star" id="ivStar" hidden></div>
 
             <div class="iv-controls">
-              <button class="ctrl" id="ivRepeat" title="Repeat question"><svg class="i"><use href="#i-repeat"/></svg><span>Repeat</span></button>
               <button class="ctrl ctrl--mic" id="ivMic" title="Start answering"><svg class="i i--mic"><use href="#i-mic"/></svg><svg class="i i--stop"><use href="#i-stop"/></svg></button>
               <button class="ctrl" id="ivType" title="Type instead"><svg class="i"><use href="#i-keyboard"/></svg><span>Type</span></button>
             </div>
@@ -342,7 +379,8 @@
                 <button class="btn btn--primary btn--sm" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
               </div>
               <div class="iv-transcript__body" id="ivTranscript"><span class="muted">Your words will appear here as you speak…</span></div>
-              <textarea class="iv-typed" id="ivTyped" rows="5" placeholder="Type your answer here…" hidden></textarea>
+              <textarea class="iv-typed" id="ivTyped" rows="5" placeholder="Type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$ or $$\int_0^T \sigma\,dW_t$$" hidden></textarea>
+              <div class="iv-preview" id="ivPreview" hidden></div>
             </div>
           </div>
 
@@ -512,10 +550,11 @@
   <script defer src="assets/js/config.js?v=7"></script>
   <script defer src="assets/js/data.js?v=7"></script>
   <script defer src="assets/js/store.js?v=6"></script>
-  <script defer src="assets/js/feedback.js?v=6"></script>
+  <script defer src="assets/js/feedback.js?v=7"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
-  <script defer src="assets/js/app.js?v=9"></script>
-  <script defer src="assets/js/interview.js?v=7"></script>
+  <script defer src="assets/js/app.js?v=10"></script>
+  <script defer src="assets/js/openai.js?v=1"></script>
+  <script defer src="assets/js/interview.js?v=9"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>

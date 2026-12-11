@@ -874,17 +874,10 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .iv-progress i.done { background: var(--ink-2); }
 .iv-progress i.now { background: var(--accent); }
 .iv-timer { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-2); min-width: 44px; text-align: right; }
-.iv-orb-wrap {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 26px 20px 4px;
-  background: radial-gradient(ellipse 60% 70% at 50% 40%, var(--accent-soft), transparent 70%);
-}
-.iv-orb { width: 240px; height: 240px; }
-.iv-status { margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); display: flex; align-items: center; gap: 8px; height: 22px; }
+.iv-status { font-size: 14px; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .iv-status .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--neg); animation: pulse 1.5s infinite; }
 .iv-question {
-  margin: 18px 28px 0;
+  margin: 0 22px;
   padding: 20px 22px;
   border-radius: 14px;
   background: var(--surface-2);
@@ -1768,7 +1761,6 @@ mark.ph { background: var(--gold-soft); color: var(--ink); border-radius: 4px; p
   .segmented { max-width: 100%; overflow-x: auto; }
   .iv-advanced__grid { grid-template-columns: 1fr; }
   .iv-question { margin: 16px 16px 0; font-size: 19px; }
-  .iv-orb { width: 190px; height: 190px; }
   .iv-progress { display: none; }
   .sum-rows li { grid-template-columns: 24px 1fr auto; }
   .sum-rows li > :nth-child(3) { display: none; }
@@ -1965,4 +1957,108 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 @media (prefers-reduced-motion: reduce) {
   .sd-reveal { opacity: 1; transform: none; }
   .view.is-entering > * , .view.is-entering > .container > * { animation: none; }
+}
+
+/* ---------- Mock interview: interviewer row ---------- */
+.iv-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px; }
+.iv-head__text { flex: 1; min-width: 0; }
+.iv-head__who { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+
+/* Siri-style orb (after smoothui.dev/docs/components/siri-orb), in the site's blue and teal */
+.siri {
+  --size: 56px;
+  --siri-angle: 0deg;
+  --amp: 0;
+  --bg: oklch(96% 0.02 265);
+  --c1: oklch(56% 0.21 266);   /* accent blue */
+  --c2: oklch(80% 0.10 250);   /* sky */
+  --c3: oklch(66% 0.13 182);   /* teal */
+  --c4: oklch(62% 0.19 292);   /* violet */
+  position: relative; flex: none;
+  width: var(--size); height: var(--size);
+  transform: scale(calc(1 + var(--amp) * 0.12));
+  transition: transform .08s linear;
+}
+:root[data-theme="dark"] .siri { --bg: oklch(22% 0.04 265); --c1: oklch(66% 0.18 266); --c2: oklch(78% 0.11 245); --c3: oklch(76% 0.13 180); --c4: oklch(66% 0.17 295); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .siri { --bg: oklch(22% 0.04 265); --c1: oklch(66% 0.18 266); --c2: oklch(78% 0.11 245); --c3: oklch(76% 0.13 180); --c4: oklch(66% 0.17 295); }
+}
+.siri__bloom {
+  position: absolute; inset: -24%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklch, var(--c2) 70%, transparent), transparent 65%);
+  opacity: calc(0.25 + var(--amp) * 0.6);
+}
+.siri__clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50% at 50% 50%); isolation: isolate; }
+.siri__disc { position: relative; width: 100%; height: 100%; border-radius: 50%; background: var(--bg); isolation: isolate; }
+.siri__disc::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    conic-gradient(from calc(var(--siri-angle) * 2) at 25% 70%, var(--c3), transparent 20% 80%, var(--c3)),
+    conic-gradient(from calc(var(--siri-angle) * 2) at 45% 75%, var(--c2), transparent 30% 60%, var(--c2)),
+    conic-gradient(from calc(var(--siri-angle) * -3) at 80% 20%, var(--c1), transparent 40% 60%, var(--c1)),
+    conic-gradient(from calc(var(--siri-angle) * 1.5) at 60% 35%, var(--c4), transparent 30% 70%, var(--c4)),
+    conic-gradient(from calc(var(--siri-angle) * 2) at 15% 5%, var(--c2), transparent 10% 90%, var(--c2)),
+    conic-gradient(from calc(var(--siri-angle) * 1) at 20% 80%, var(--c1), transparent 10% 90%, var(--c1)),
+    conic-gradient(from calc(var(--siri-angle) * -2) at 85% 10%, var(--c3), transparent 20% 80%, var(--c3));
+  box-shadow: inset var(--bg) 0 0 2px 0.4px;
+  filter: blur(calc(3px * (1 - var(--amp) * 0.45))) contrast(1.5) saturate(1.4);
+}
+.siri__sheen {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.32), transparent 45%), radial-gradient(circle at 72% 80%, rgba(255,255,255,.07), transparent 40%);
+}
+.siri__rim {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 3px 4px rgba(255,255,255,.22), inset 0 -4px 6px rgba(0,0,0,.18);
+}
+.siri[data-state="idle"], .siri[data-state="ready"] { animation: siri-breathe 5.5s ease-in-out infinite; }
+@keyframes siri-breathe { 50% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .siri { animation: none !important; transition: none; } }
+
+/* ---------- Mock interview: OpenAI key ---------- */
+.iv-key { max-width: 640px; padding: 32px; }
+.iv-key__title { font-size: 22px; margin: 0 0 8px; }
+.iv-key__lede { color: var(--ink-2); margin: 0 0 18px; }
+.iv-key__steps { margin: 0 0 20px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); font-size: 14.5px; }
+.iv-key__steps a { color: var(--accent); }
+.iv-key__form { display: flex; gap: 10px; margin-bottom: 10px; }
+.iv-key__form .input { flex: 1; font-family: var(--font-mono); }
+.iv-key__err { color: var(--neg); font-size: 14px; margin: 0 0 10px; }
+.iv-key .muted.small a { color: var(--accent); }
+.iv-keyrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.iv-keyrow code { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+
+/* ---------- Mock interview: STAR board for behavioural questions ---------- */
+.star { margin: 14px 22px 0; }
+.star__head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.star__grid { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.star__part { flex-basis: 0; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); transition: border-color .2s, background .2s; }
+.star__top { display: flex; align-items: baseline; gap: 6px; }
+.star__top b { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.star__top span { font-size: 13px; font-weight: 600; }
+.star__top em { margin-left: auto; font-style: normal; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.star__part p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.star__part.is-hit { border-color: var(--accent-line); background: var(--accent-soft); }
+.star__part.is-hit .star__top em::before { content: "✓ "; color: var(--accent); }
+.star-fb { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.star-fb li { display: flex; gap: 10px; align-items: flex-start; }
+.star-fb__l { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; background: var(--surface-2); }
+.star-fb__l.good { background: var(--pos-soft); color: var(--pos); }
+.star-fb__l.mid { background: var(--warn-soft); color: var(--warn); }
+.star-fb__l.low { background: var(--neg-soft); color: var(--neg); }
+.star-fb span { font-size: 13.5px; font-weight: 600; }
+.star-fb em { font-style: normal; font-family: var(--font-mono); font-weight: 500; color: var(--ink-3); margin-left: 4px; }
+.star-fb p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+
+/* ---------- Mock interview: LaTeX preview for typed answers ---------- */
+.iv-preview { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 15px; line-height: 1.6; overflow-x: auto; }
+.iv-preview__label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.iv-question .katex-display { margin: .6em 0; overflow-x: auto; overflow-y: hidden; }
+
+@media (max-width: 640px) {
+  .star__grid { flex-wrap: wrap; }
+  .star__part { flex: 1 1 calc(50% - 4px) !important; }
+  .iv-head { padding: 14px 16px; }
+  .iv-key { padding: 20px; }
+  .iv-key__form { flex-direction: column; }
 }

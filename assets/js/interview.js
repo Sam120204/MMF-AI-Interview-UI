@@ -16,7 +16,8 @@
   const synth = window.speechSynthesis;
   const hasMic = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-  const cfg = { topic: 'all', length: 3, voiceURI: '', rate: 1 };
+  const cfg = { topic: 'all', length: 3, voice: 'alloy', rate: 1 };
+  const AI = window.MMF_OPENAI;
   let queued = null;
   let sess = null;
   let audio = {};
@@ -24,7 +25,7 @@
   const el = {
     setup: $('#ivSetup'), session: $('#ivSession'), summary: $('#ivSummary'),
     status: $('#ivStatus'), question: $('#ivQuestion'), mic: $('#ivMic'), type: $('#ivType'),
-    repeat: $('#ivRepeat'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
+    play: $('#ivPlay'), star: $('#ivStar'), preview: $('#ivPreview'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
     feedback: $('#ivFeedback'), timer: $('#ivTimer'), progress: $('#ivProgress'), trackTag: $('#ivTrackTag'),
   };
 
@@ -43,11 +44,12 @@
 
     const ok = (b) => `<span class="${b ? 'ok' : 'no'}">${icon(b ? 'check' : 'x')}</span>`;
     $('#ivSupport').innerHTML = `
-      <li>${ok(Boolean(synth))} Interviewer voice (text-to-speech)</li>
+      <li>${ok(AI.has() || Boolean(synth))} Interviewer voice (${AI.has() ? 'OpenAI' : 'browser'})</li>
       <li>${ok(Boolean(SR))} Live transcription</li>
       <li>${ok(hasMic)} Microphone access</li>
       ${SR ? '' : '<li class="support-note">Voice answers need Chrome, Edge or Safari. You can still type your answers here.</li>'}`;
 
+    $('#ivKeyMasked').textContent = AI.masked() || 'Not set';
     const hist = [...S.state.sessions].reverse().slice(0, 5);
     $('#ivHistory').innerHTML = hist.length ? hist.map((s) => `
       <li><span>${esc(s.track ? topicName(s.track) : 'Custom')}<small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></span>
@@ -72,13 +74,45 @@
       : 'No questions match these settings yet';
   }
 
-  function loadVoices() {
-    if (!synth) return;
-    const voices = synth.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
-    if (!voices.length) return;
-    const preferred = voices.find((v) => /natural|neural|google uk english|daniel|samantha|aria|jenny/i.test(v.name)) || voices[0];
-    if (!cfg.voiceURI) cfg.voiceURI = preferred.voiceURI;
-    $('#ivVoice').innerHTML = voices.map((v) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === cfg.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  // =====================================================
+  // OPENAI KEY
+  // =====================================================
+  function showGate(on) {
+    $('#ivKey').hidden = !on;
+    el.setup.hidden = on;
+    if (on) setTimeout(() => $('#ivKeyInput').focus(), 50);
+  }
+
+  function initKey() {
+    const err = $('#ivKeyErr');
+    $('#ivKeyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = $('#ivKeyInput').value.trim();
+      const btn = $('#ivKeySave');
+      err.hidden = true;
+      if (!/^sk-[A-Za-z0-9_\-]{20,}$/.test(key)) {
+        err.textContent = 'That doesn\'t look like an OpenAI key. It should start with "sk-".';
+        err.hidden = false;
+        return;
+      }
+      btn.disabled = true;
+      btn.firstChild.textContent = 'Checking… ';
+      const r = await AI.validate(key);
+      btn.disabled = false;
+      btn.firstChild.textContent = 'Save and continue ';
+      if (!r.ok) { err.textContent = r.msg; err.hidden = false; return; }
+      AI.setKey(key);
+      $('#ivKeyInput').value = '';
+      $('#ivKey').hidden = true;
+      enterView();
+      toast('Key saved. You\'re ready to start.');
+    });
+    $('#ivKeyRemove').addEventListener('click', () => {
+      AI.clearKey();
+      tts.cache.clear();
+      showGate(true);
+      toast('Key removed from this browser');
+    });
   }
 
   function initSetup() {
@@ -91,9 +125,9 @@
     });
     renderEstimate();
     bindSegmented('#ivLength', 'length', Number);
-    $('#ivVoice').addEventListener('change', (e) => { cfg.voiceURI = e.target.value; });
+    $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); });
     $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; });
-    if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+    initKey();
     $('#ivStart').addEventListener('click', () => {
       const qs = pickQuestions();
       if (!qs.length) return toast('No questions match these settings yet');
@@ -111,79 +145,50 @@
   }
 
   // =====================================================
-  // ORB
+  // ORB (Siri-style mesh orb, after smoothui.dev/docs/components/siri-orb)
+  // The CSS draws it; this loop turns the gradients and feeds in the voice level.
   // =====================================================
-  const orb = { canvas: $('#ivOrb'), level: 0, mode: 'idle', raf: null, colors: null };
-  function readColors() {
-    const cs = getComputedStyle(document.documentElement);
-    orb.colors = { a: cs.getPropertyValue('--accent').trim() || '#2B54E0', b: cs.getPropertyValue('--teal').trim() || '#0E9C8A' };
-  }
-  document.addEventListener('mmf:theme', readColors);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const orb = { el: $('#ivOrb'), level: 0, angle: 0, mode: 'idle', raf: null, last: 0 };
+  const ORB_SPEED = { idle: 18, ready: 18, listening: 30, speaking: 60, thinking: 90 }; // degrees per second
 
   function micLevel() {
-    if (!audio.an) return 0.12 + Math.random() * 0.1;
+    if (!audio.an) return 0.15 + Math.random() * 0.1;
     audio.an.getByteTimeDomainData(audio.buf);
     let s = 0;
     for (let i = 0; i < audio.buf.length; i++) { const x = (audio.buf[i] - 128) / 128; s += x * x; }
     return Math.min(1, Math.sqrt(s / audio.buf.length) * 5);
   }
+  function voiceLevel(t) {
+    if (tts.an) {
+      tts.an.getByteTimeDomainData(tts.buf);
+      let s = 0;
+      for (let i = 0; i < tts.buf.length; i++) { const x = (tts.buf[i] - 128) / 128; s += x * x; }
+      return Math.min(1, Math.sqrt(s / tts.buf.length) * 4);
+    }
+    return 0.3 + 0.4 * Math.abs(Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1));
+  }
+
+  function setOrb(mode) {
+    orb.mode = mode;
+    orb.el.dataset.state = mode;
+  }
 
   function drawOrb(ts) {
-    const c = orb.canvas;
-    const ctx = c.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const w = c.clientWidth;
-    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(w * dpr); }
+    const dt = orb.last ? Math.min(0.1, (ts - orb.last) / 1000) : 0;
+    orb.last = ts;
     const t = ts / 1000;
-    let target;
-    if (orb.mode === 'speaking') target = 0.3 + 0.45 * Math.abs(Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1));
+    let target = 0;
+    if (orb.mode === 'speaking') target = voiceLevel(t);
     else if (orb.mode === 'listening') target = micLevel();
-    else if (orb.mode === 'thinking') target = 0.18 + 0.12 * Math.sin(t * 4);
-    else target = 0.05 + 0.04 * Math.sin(t * 1.4);
-    orb.level += (target - orb.level) * 0.14;
-    const L = orb.level;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, w);
-    const cx = w / 2;
-    const cy = w / 2;
-    const R = w * 0.27;
-    const { a, b } = orb.colors;
-
-    for (let k = 0; k < 3; k++) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * (1.14 + k * 0.16 + L * 0.35 * (k + 1) / 3), 0, Math.PI * 2);
-      ctx.strokeStyle = a;
-      ctx.globalAlpha = 0.16 - k * 0.045;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    ctx.beginPath();
-    const N = 140;
-    for (let i = 0; i <= N; i++) {
-      const ang = (i / N) * Math.PI * 2;
-      const n = Math.sin(ang * 3 + t * 1.4) * 0.5 + Math.sin(ang * 5 - t * 1.9) * 0.3 + Math.sin(ang * 2 + t * 0.7) * 0.2;
-      const r = R * (1 + n * (0.035 + L * 0.2) + L * 0.08);
-      const x = cx + r * Math.cos(ang);
-      const y = cy + r * Math.sin(ang);
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    }
-    ctx.closePath();
-    const g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx, cy, R * 1.25);
-    g.addColorStop(0, 'rgba(255,255,255,0.9)');
-    g.addColorStop(0.3, a);
-    g.addColorStop(1, b);
-    ctx.fillStyle = g;
-    ctx.shadowColor = a;
-    ctx.shadowBlur = 30 + L * 40;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
+    else if (orb.mode === 'thinking') target = 0.2 + 0.1 * Math.sin(t * 4);
+    orb.level += (target - orb.level) * 0.18;
+    orb.angle = (orb.angle + dt * (ORB_SPEED[orb.mode] || 18)) % 360;
+    orb.el.style.setProperty('--siri-angle', `${orb.angle.toFixed(2)}deg`);
+    orb.el.style.setProperty('--amp', orb.level.toFixed(3));
     orb.raf = requestAnimationFrame(drawOrb);
   }
-  const startOrb = () => { readColors(); if (!orb.raf) orb.raf = requestAnimationFrame(drawOrb); };
+  const startOrb = () => { if (!orb.raf && !reduceMotion) { orb.last = 0; orb.raf = requestAnimationFrame(drawOrb); } };
   const stopOrb = () => { cancelAnimationFrame(orb.raf); orb.raf = null; };
 
   // =====================================================
@@ -210,11 +215,18 @@
     audio = {};
   }
 
-  function speak(text) {
+  // Interviewer voice: OpenAI text-to-speech, with the browser's own voice as a fallback.
+  const tts = { audio: null, url: null, ctx: null, an: null, buf: null, cache: new Map() };
+  function stopSpeaking() {
+    synth?.cancel();
+    if (tts.audio) { tts.audio.pause(); tts.audio.onended = null; tts.audio = null; }
+    tts.an = null;
+  }
+
+  function speakBrowser(text) {
     return new Promise((resolve) => {
       if (!synth) return setTimeout(resolve, 400);
-      synth.cancel();
-      const voice = synth.getVoices().find((v) => v.voiceURI === cfg.voiceURI);
+      const voice = synth.getVoices().find((v) => /^en(-|_|$)/i.test(v.lang) && /natural|neural|google uk english|daniel|samantha|aria|jenny/i.test(v.name));
       // Chrome cuts off long utterances, so speak sentence by sentence.
       const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
       let i = 0;
@@ -229,6 +241,42 @@
       };
       setTimeout(next, 60);
     });
+  }
+
+  async function speak(text) {
+    stopSpeaking();
+    const AI = window.MMF_OPENAI;
+    if (!AI?.has()) return speakBrowser(text);
+    try {
+      const key = `${cfg.voice}|${text}`;
+      let blob = tts.cache.get(key);
+      if (!blob) { blob = await AI.speech(text, cfg.voice); tts.cache.set(key, blob); }
+      if (!sess) return;
+      const audioEl = new Audio(URL.createObjectURL(blob));
+      audioEl.playbackRate = cfg.rate;
+      tts.audio = audioEl;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        tts.ctx = tts.ctx || new AC();
+        const src = tts.ctx.createMediaElementSource(audioEl);
+        tts.an = tts.ctx.createAnalyser();
+        tts.an.fftSize = 512;
+        tts.buf = new Uint8Array(tts.an.fftSize);
+        src.connect(tts.an);
+        tts.an.connect(tts.ctx.destination);
+        if (tts.ctx.state === 'suspended') await tts.ctx.resume();
+      } catch (e) { tts.an = null; /* plays without a level meter */ }
+      return await new Promise((resolve) => {
+        audioEl.onended = () => { URL.revokeObjectURL(audioEl.src); if (tts.audio === audioEl) { tts.audio = null; tts.an = null; } resolve(); };
+        audioEl.onpause = () => resolve();
+        audioEl.onerror = () => resolve();
+        audioEl.play().catch(() => resolve());
+      });
+    } catch (e) {
+      console.warn('OpenAI voice failed, using the browser voice.', e);
+      if (e.status === 401) toast('OpenAI rejected your key. Update it on the setup screen.');
+      return speakBrowser(text);
+    }
   }
 
   function startListening() {
@@ -263,7 +311,7 @@
     sess.rec = rec;
     try { rec.start(); } catch (err) { /* ignore */ }
     startMeter();
-    orb.mode = 'listening';
+    setOrb('listening');
     setState('listening');
   }
 
@@ -284,7 +332,7 @@
       rec.onend = fin;
       try { rec.stop(); } catch (e) { fin(); }
       setTimeout(fin, 1500);
-      orb.mode = 'idle';
+      setOrb('idle');
     });
   }
 
@@ -318,44 +366,57 @@
     ask();
   }
 
-  async function ask({ repeat = false } = {}) {
+  // Shows the next question. The interviewer only speaks if "Read aloud" is on or the
+  // candidate taps Read aloud, so nothing plays the moment the session opens.
+  async function ask() {
+    const q = sess.questions[sess.i];
+    ++sess.token;
+    if (sess.listening) await stopListening();
+    stopSpeaking();
+    sess.finalText = ''; sess.interim = ''; sess.speakMs = 0; sess.typedStart = 0;
+    el.typed.value = '';
+    renderProgress();
+    renderQuestion(q);
+    renderStar(q);
+    renderLivePanel(q);
+    renderTranscript();
+    renderPreview();
+    setTyping(sess.typed);
+    if ($('#ivAutoRead').checked) return readAloud({ auto: true });
+    yourTurn();
+  }
+
+  function yourTurn() {
+    setOrb('idle');
+    if (sess.typed) {
+      setState('typing');
+      if (!sess.typedStart) sess.typedStart = Date.now();
+    } else {
+      setState(sess.finalText ? 'paused' : 'ready');
+    }
+  }
+
+  async function readAloud({ auto = false } = {}) {
     const q = sess.questions[sess.i];
     const token = ++sess.token;
     if (sess.listening) await stopListening();
-    if (!repeat) {
-      sess.finalText = ''; sess.interim = ''; sess.speakMs = 0; sess.typedStart = 0;
-      el.typed.value = '';
-      renderProgress();
-      renderQuestion(q);
-      renderLivePanel(q);
-      renderTranscript();
-      setTyping(sess.typed);
-    }
     setState('asking');
-    orb.mode = 'speaking';
-    const intro = repeat ? 'Sure. '
+    setOrb('speaking');
+    const intro = !auto ? ''
       : q.isFollowUp ? 'Good. A follow-up on that. '
       : sess.i === 0 ? "Hi, thanks for joining. Let's get started. "
       : sess.i === sess.questions.length - 1 ? 'Last question. ' : 'Next question. ';
     await speak(intro + (q.spoken || plain(q.prompt)));
     if (!sess || token !== sess.token) return;
-    orb.mode = 'idle';
-    if (sess.typed) {
-      setState('typing');
-      if (!sess.typedStart) sess.typedStart = Date.now();
-      el.typed.focus();
-    } else if ($('#ivAutoMic').checked && SR) {
-      startListening();
-    } else {
-      setState('ready');
-    }
+    if (!sess.typed && $('#ivAutoMic').checked && SR) { setOrb('idle'); startListening(); }
+    else yourTurn();
   }
 
   function setState(s) {
     sess.state = s;
     const msg = {
-      asking: `${icon('volume')} Interviewer is speaking…`,
-      ready: 'Your turn. Tap the mic to answer.',
+      asking: `${icon('volume')} Reading the question…`,
+      ready: 'Your turn. Tap the mic when you\'re ready.',
       listening: '<span class="rec"></span> Listening… tap to pause',
       paused: 'Paused. Tap the mic to continue, or submit.',
       typing: `${icon('keyboard')} Type your answer, then submit.`,
@@ -365,11 +426,12 @@
     el.status.innerHTML = msg;
     el.mic.classList.toggle('is-recording', s === 'listening');
     el.mic.disabled = s === 'evaluating' || s === 'reviewed' || !SR;
-    el.repeat.disabled = s === 'evaluating' || s === 'reviewed';
+    el.play.disabled = s === 'evaluating' || s === 'reviewed';
+    $('span', el.play).textContent = s === 'asking' ? 'Stop' : 'Read aloud';
     el.type.disabled = s === 'evaluating' || s === 'reviewed';
     el.typed.disabled = s === 'evaluating' || s === 'reviewed';
     el.submit.disabled = !(['listening', 'paused', 'typing', 'ready'].includes(s) && answerText().length > 0);
-    if (s === 'evaluating') orb.mode = 'thinking';
+    if (s === 'evaluating') setOrb('thinking');
     const lv = $('#lvState');
     if (lv) lv.textContent = { asking: 'Listen to the question', listening: 'Tracking live', paused: 'Paused', typing: 'Tracking live', ready: 'Waiting for your answer' }[s] || '';
   }
@@ -387,7 +449,7 @@
     el.question.classList.toggle('is-hidden-text', !show);
     el.question.innerHTML = show
       ? `${label}${q.prompt}`
-      : `Question text hidden. Listen carefully, or tap Repeat. <button class="btn btn--subtle btn--sm" style="margin-left:8px" id="ivReveal">Show text</button>`;
+      : `Question text hidden. Tap Read aloud to hear it. <button class="btn btn--subtle btn--sm" style="margin-left:8px" id="ivReveal">Show text</button>`;
     renderMath(el.question);
     $('#ivReveal')?.addEventListener('click', () => {
       el.question.classList.remove('is-hidden-text');
@@ -396,13 +458,62 @@
     });
   }
 
-  function addFollowUp() {
+  // ---------- behavioural: STAR board ----------
+  const STAR_PARTS = [
+    { k: 'situation', l: 'S', name: 'Situation', hint: 'Set the scene: where, when, who.', sec: 15 },
+    { k: 'task', l: 'T', name: 'Task', hint: 'Your responsibility, or the goal.', sec: 10 },
+    { k: 'action', l: 'A', name: 'Action', hint: 'What you did, step by step. Say "I", not "we".', sec: 45 },
+    { k: 'result', l: 'R', name: 'Result', hint: 'The outcome, with a number if you can, and what you learned.', sec: 20 },
+  ];
+  function renderStar(q) {
+    const on = q.topic === 'behavioral';
+    el.star.hidden = !on;
+    if (!on) { el.star.innerHTML = ''; return; }
+    el.star.innerHTML = `
+      <div class="star__head"><span>Answer with STAR</span><span>about 90 seconds</span></div>
+      <ol class="star__grid">${STAR_PARTS.map((p) => `
+        <li class="star__part" data-k="${p.k}" style="flex-grow:${p.sec}">
+          <div class="star__top"><b>${p.l}</b><span>${p.name}</span><em>~${p.sec}s</em></div>
+          <p>${esc(p.hint)}</p>
+        </li>`).join('')}</ol>`;
+  }
+  function updateStar() {
+    if (!sess || el.star.hidden) return;
+    const hit = FE.starLive(answerText());
+    $$('.star__part', el.star).forEach((li) => li.classList.toggle('is-hit', hit[li.dataset.k]));
+  }
+
+  // ---------- typed answers: live LaTeX preview ----------
+  function renderPreview() {
+    const text = sess && sess.typed ? el.typed.value : '';
+    const hasMath = /\$|\\\(|\\\[/.test(text);
+    el.preview.hidden = !hasMath;
+    if (!hasMath) return;
+    el.preview.innerHTML = `<span class="iv-preview__label">Preview</span><div>${esc(text).replace(/\n/g, '<br>')}</div>`;
+    renderMath(el.preview);
+  }
+
+  async function addFollowUp() {
     const q = sess.questions[sess.i];
-    const prompt = q.followUps[Math.floor(Math.random() * q.followUps.length)];
+    let prompt;
+    let spoken;
+    if (AI.has()) {
+      const btn = $('#ivFollow');
+      if (btn) { btn.disabled = true; btn.lastChild.textContent = ' Writing a follow-up…'; }
+      try {
+        const r = await FE.followUp({ question: q, transcript: sess.results[sess.i]?.text || '' });
+        if (r.prompt) { prompt = esc(r.prompt); spoken = r.spoken; }
+      } catch (e) {
+        console.warn('Follow-up generation failed.', e);
+      }
+      if (!sess) return;
+    }
+    if (!prompt && q.followUps?.length) prompt = q.followUps[Math.floor(Math.random() * q.followUps.length)];
+    if (!prompt) { toast('Could not write a follow-up. Try again.'); const b = $('#ivFollow'); if (b) { b.disabled = false; b.lastChild.textContent = ' Take a follow-up question'; } return; }
     sess.questions.splice(sess.i + 1, 0, {
       id: `${q.id}~fu`, parentId: q.id, isFollowUp: true,
-      title: `Follow-up: ${q.title}`, prompt, spoken: plain(prompt),
-      topic: q.topic, difficulty: q.difficulty, solution: q.solution, keyPoints: [],
+      title: `Follow-up: ${q.title}`, prompt, spoken: spoken || plain(prompt),
+      topic: q.topic, difficulty: q.difficulty, solution: q.solution, keyPoints: [], firm: q.firm, role: q.role,
     });
     sess.results.splice(sess.i + 1, 0, undefined);
     next();
@@ -415,6 +526,7 @@
     const interim = sess.interim ? `<span class="interim">${esc(sess.interim)}</span>` : '';
     el.transcript.innerHTML = final || interim ? final + interim : '<span class="muted">Your words will appear here as you speak…</span>';
     el.transcript.scrollTop = el.transcript.scrollHeight;
+    updateStar();
     if (['listening', 'paused', 'ready', 'typing'].includes(sess.state)) el.submit.disabled = answerText().length === 0;
   }
 
@@ -422,6 +534,7 @@
     sess.typed = on;
     el.typed.hidden = !on;
     el.transcript.hidden = on;
+    renderPreview();
     el.type.classList.toggle('is-on', on);
     $('span', el.type).textContent = on && SR ? 'Voice' : 'Type';
     const pace = $('#lvPaceWrap');
@@ -504,7 +617,7 @@
     const text = answerText();
     const durationSec = answerSeconds();
     const token = ++sess.token;
-    synth?.cancel();
+    stopSpeaking();
     setState('evaluating');
     el.feedback.innerHTML = `<div class="fb-loading"><div class="spinner"></div>Scoring your answer…</div>`;
     const res = await FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.topic });
@@ -512,30 +625,50 @@
     sess.results[sess.i] = { q, res, text, durationSec };
     renderResult(q, res);
     setState('reviewed');
-    orb.mode = 'speaking';
-    speak(`Thanks. ${verdict(res.overall)}. I'd score that ${res.overall} out of 10.`).then(() => { if (sess && sess.state === 'reviewed') orb.mode = 'idle'; });
+    setOrb('idle');
+    if ($('#ivAutoRead').checked) {
+      setOrb('speaking');
+      speak(`Thanks. ${verdict(res.overall)}. I'd score that ${res.overall} out of 10.`).then(() => { if (sess && sess.state === 'reviewed') setOrb('idle'); });
+    }
+  }
+
+  // AI-written HTML: keep simple formatting tags, drop everything else (attributes included).
+  function cleanHTML(html) {
+    if (!html) return '';
+    const OK = new Set(['P', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'B', 'I', 'BR', 'CODE']);
+    const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+    const walk = (node) => [...node.childNodes].map((n) => {
+      if (n.nodeType === 3) return esc(n.textContent);
+      if (n.nodeType !== 1) return '';
+      const inner = walk(n);
+      return OK.has(n.tagName) ? `<${n.tagName.toLowerCase()}>${inner}</${n.tagName.toLowerCase()}>` : inner;
+    }).join('');
+    return walk(doc.body.firstChild);
   }
 
   function renderResult(q, r) {
     const last = sess.i === sess.questions.length - 1;
-    const canFollowUp = !q.isFollowUp && q.followUps?.length && sess.questions[sess.i + 1]?.parentId !== q.id;
+    const canFollowUp = !q.isFollowUp && (q.followUps?.length || AI.has()) && sess.questions[sess.i + 1]?.parentId !== q.id;
+    const model = q.solution || cleanHTML(r.modelAnswer);
     const fmtScore = (v) => (v == null ? 'n/a' : v.toFixed(1));
     const labels = { content: 'Content', structure: 'Structure', delivery: 'Delivery', concision: 'Concision' };
     el.feedback.innerHTML = `
-      <div class="fb__head"><h4>${icon('sparkles')} Feedback</h4><span class="muted small">${r.source === 'ai' ? 'AI graded' : 'Heuristic grader'}</span></div>
+      <div class="fb__head"><h4>${icon('sparkles')} Feedback</h4><span class="muted small">${r.source === 'ai' ? 'Graded by OpenAI' : 'On-device grader'}</span></div>
       <div class="fb__body">
         <div class="fb-score">${ring(r.overall * 10, `${r.overall.toFixed(1)}`)}<div><h5>${verdict(r.overall)}</h5><p>${r.metrics.words} words · ${fmt(r.metrics.seconds)}${r.metrics.wpm && !sess.typed ? ` · ${r.metrics.wpm} wpm` : ''}</p></div></div>
         <div class="rubric">${Object.entries(r.scores).map(([k, v]) => `
           <div class="rubric__row"><span>${labels[k]}${v == null ? ' <span class="muted small">(not scored for follow-ups)</span>' : ''}</span><b>${fmtScore(v)}</b><div class="rubric__bar"><span data-w="${(v || 0) * 10}"></span></div></div>`).join('')}</div>
+        ${r.star ? `<div><div class="fb__label"><span>STAR breakdown</span></div>
+          <ul class="star-fb">${STAR_PARTS.map((p) => { const x = r.star[p.k]; return `<li><b class="star-fb__l ${scoreClass(x.score)}">${p.l}</b><div><span>${p.name} <em>${x.score.toFixed(1)}</em></span><p>${esc(x.note)}</p></div></li>`; }).join('')}</ul></div>` : ''}
         ${r.keyPoints?.length ? `<div><div class="fb__label"><span>Key points</span><span>${r.keyPoints.filter((k) => k.hit).length}/${r.keyPoints.length}</span></div>
           <ul class="kp-list">${r.keyPoints.map((k) => `<li class="${k.hit ? 'hit' : 'miss'}"><span class="kp-ic">${icon(k.hit ? 'check' : 'x')}</span>${esc(k.label)}</li>`).join('')}</ul></div>` : ''}
         ${r.strengths?.length ? `<div><div class="fb__label"><span>What went well</span></div><ul class="fb-notes fb-notes--good">${r.strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
         ${r.improvements?.length ? `<div><div class="fb__label"><span>To improve</span></div><ul class="fb-notes fb-notes--imp">${r.improvements.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-        <div class="reveal is-locked" id="ivModel">
+        ${model ? `<div class="reveal is-locked" id="ivModel">
           <button class="reveal__head">${icon('eye')} Model answer <span class="reveal__hint">Click to reveal</span></button>
-          <div class="reveal__body model-answer">${q.solution}</div>
-        </div>
-        ${r.source !== 'ai' ? '<p class="muted small">Scored on your device by matching key points and measuring your delivery. Connect an LLM endpoint in <code>config.js</code> for more detailed, AI-written feedback.</p>' : ''}
+          <div class="reveal__body model-answer">${model}</div>
+        </div>` : ''}
+        ${r.aiError ? `<p class="muted small">OpenAI couldn't grade this one (${esc(r.aiError)}), so it was scored on your device instead.</p>` : ''}
       </div>
       <div class="fb__foot" style="flex-wrap:wrap">
         ${canFollowUp ? `<button class="btn btn--subtle btn--sm" id="ivFollow" style="flex-basis:100%">${icon('message')} Take a follow-up question</button>` : ''}
@@ -544,7 +677,7 @@
       </div>`;
     renderMath(el.feedback);
     requestAnimationFrame(() => $$('.rubric__bar span', el.feedback).forEach((s) => { s.style.width = `${s.dataset.w}%`; }));
-    $('#ivModel .reveal__head').addEventListener('click', (e) => {
+    $('#ivModel .reveal__head')?.addEventListener('click', (e) => {
       const box = e.currentTarget.parentElement;
       const locked = box.classList.toggle('is-locked');
       $('.reveal__hint', box).textContent = locked ? 'Click to reveal' : 'Click to hide';
@@ -555,14 +688,14 @@
   }
 
   function next() {
-    synth?.cancel();
+    stopSpeaking();
     if (sess.i >= sess.questions.length - 1) return finish();
     sess.i++;
     ask();
   }
 
   function skip() {
-    synth?.cancel();
+    stopSpeaking();
     sess.results[sess.i] = undefined;
     if (sess.i >= sess.questions.length - 1) return finish();
     sess.i++;
@@ -572,7 +705,7 @@
   async function teardown() {
     if (!sess) return;
     sess.token++;
-    synth?.cancel();
+    stopSpeaking();
     if (sess.listening) await stopListening();
     clearInterval(sess.tick);
     stopMeter();
@@ -626,9 +759,13 @@
   el.mic.addEventListener('click', async () => {
     if (!sess) return;
     if (sess.listening) { await stopListening(); setState('paused'); }
-    else { synth?.cancel(); sess.token++; startListening(); }
+    else { sess.token++; stopSpeaking(); startListening(); }
   });
-  el.repeat.addEventListener('click', () => sess && ask({ repeat: true }));
+  el.play.addEventListener('click', () => {
+    if (!sess) return;
+    if (sess.state === 'asking') { sess.token++; stopSpeaking(); yourTurn(); return; }
+    readAloud();
+  });
   el.type.addEventListener('click', async () => {
     if (!sess) return;
     if (sess.typed && SR) {
@@ -646,6 +783,8 @@
     if (sess.state === 'ready' || sess.state === 'paused') setState('typing');
     el.submit.disabled = answerText().length === 0;
     updateLive();
+    updateStar();
+    renderPreview();
   });
   el.typed.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !el.submit.disabled) submit(); });
   el.submit.addEventListener('click', submit);
@@ -657,16 +796,18 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && sess?.listening) stopListening().then(() => sess && setState('paused')); });
 
-  M.registerView('interview', {
-    enter() {
-      if (queued && !sess) {
-        const qs = queued.map((id) => qById[id]).filter(Boolean);
-        if (qs.length) start(qs, qs.length === 1 ? 'Single question' : 'Custom set');
-      } else if (!sess) {
-        renderSetup();
-      }
-    },
-  });
+  M.registerView('interview', { enter: enterView });
+  function enterView() {
+    if (!sess && !AI.has()) { showGate(true); return; }
+    $('#ivKey').hidden = true;
+    if (queued && !sess) {
+      const qs = queued.map((id) => qById[id]).filter(Boolean);
+      if (qs.length) start(qs, qs.length === 1 ? 'Single question' : 'Custom set');
+    } else if (!sess) {
+      if (el.summary.hidden) el.setup.hidden = false;
+      renderSetup();
+    }
+  }
 
   window.MMF_INTERVIEW = { queue(ids) { queued = ids; } };
   initSetup();

@@ -125,7 +125,74 @@ window.FeedbackEngine = (() => {
     return { overall, scores, keyPoints, strengths: strengths.slice(0, 3), improvements: improvements.slice(0, 3), metrics: m, source: 'heuristic' };
   }
 
+  const plainText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const num = (v) => (v == null || Number.isNaN(+v) ? null : Math.max(0, Math.min(10, +(+v).toFixed(1))));
+  const STAR = ['situation', 'task', 'action', 'result'];
+
+  // Grades with the visitor's own OpenAI key. Returns the same shape as heuristic().
+  async function openai({ question, transcript, durationSec, typed }) {
+    const m = liveMetrics(transcript, durationSec || 0);
+    const behavioural = question.topic === 'behavioral';
+    const system = `You are a senior interviewer at a Canadian bank or pension fund, grading a University of Toronto Master of Mathematical Finance candidate in a mock interview.
+Be direct, specific and fair. Quote or paraphrase what the candidate actually said. Never invent things they did not say.
+Write any mathematics in LaTeX between $...$ (inline) or $$...$$ (display), e.g. $\\sigma\\sqrt{T}$.
+Reply with JSON only, matching exactly:
+{
+  "scores": { "content": 0-10, "structure": 0-10, "delivery": 0-10, "concision": 0-10 },
+  "overall": 0-10,
+  "keyPoints": [{ "label": "a point a strong answer covers (max 8 words)", "hit": true|false }],   // 3-5 items
+  "strengths": ["..."],        // 1-3 short sentences
+  "improvements": ["..."],     // 1-3 short, actionable sentences
+  ${behavioural ? `"star": { "situation": {"score":0-10,"note":"..."}, "task": {...}, "action": {...}, "result": {...} },   // how well each STAR part was covered; note is one short sentence
+  ` : ''}"modelAnswer": "a concise model answer in simple HTML (<p>, <ul>, <li>, <strong>) with LaTeX for maths; for behavioural questions, an outline of a strong STAR answer"
+}`;
+    const user = `Question${question.isFollowUp ? ' (a follow-up)' : ''}: ${plainText(question.prompt)}
+${question.firm ? `Asked at: ${question.firm}${question.role ? `, ${question.role}` : ''}\n` : ''}${question.solution ? `Reference solution: ${plainText(question.solution)}\n` : ''}${question.keyPoints?.length ? `Points a strong answer covers: ${question.keyPoints.map((k) => k.label).join('; ')}\n` : ''}
+The candidate ${typed ? 'typed' : 'spoke'} this answer${typed ? '' : ' (speech-to-text transcript, so ignore transcription errors)'}:
+"""${transcript}"""
+
+Delivery metrics: ${m.words} words in ${Math.round(durationSec || 0)} s${!typed && m.wpm ? `, ${m.wpm} words per minute` : ''}, ${m.fillerTotal} filler words, ${m.hedges} hedges.${typed ? ' The answer was typed, so judge delivery on wording and confidence only.' : ''}`;
+
+    const r = await window.MMF_OPENAI.chatJSON(system, user);
+    const s = r.scores || {};
+    const scores = { content: num(s.content), structure: num(s.structure), delivery: num(s.delivery), concision: num(s.concision) };
+    let star = null;
+    if (behavioural && r.star) {
+      star = Object.fromEntries(STAR.map((k) => [k, { score: num(r.star[k]?.score) ?? 0, note: String(r.star[k]?.note || '') }]));
+    }
+    return {
+      overall: num(r.overall) ?? 0,
+      scores,
+      keyPoints: Array.isArray(r.keyPoints) ? r.keyPoints.slice(0, 6).map((k) => ({ label: String(k.label || ''), hit: Boolean(k.hit) })) : [],
+      strengths: Array.isArray(r.strengths) ? r.strengths.slice(0, 3).map(String) : [],
+      improvements: Array.isArray(r.improvements) ? r.improvements.slice(0, 3).map(String) : [],
+      star,
+      modelAnswer: typeof r.modelAnswer === 'string' ? r.modelAnswer : '',
+      metrics: m,
+      source: 'ai',
+    };
+  }
+
+  // Writes a follow-up question that reacts to what the candidate just said.
+  async function followUp({ question, transcript }) {
+    const r = await window.MMF_OPENAI.chatJSON(
+      `You are an interviewer at a Canadian bank interviewing a UofT Master of Mathematical Finance candidate. Ask ONE natural follow-up question that probes the candidate's last answer (a weak spot, an assumption, or an extension). Keep it under 40 words. If it involves maths, write it in LaTeX between $...$. Reply as JSON: {"question": "...", "spoken": "the same question in plain words for text-to-speech, no LaTeX"}`,
+      `Original question: ${plainText(question.prompt)}\nCandidate's answer: """${transcript || '(no answer)'}"""`,
+    );
+    return { prompt: String(r.question || ''), spoken: String(r.spoken || r.question || '') };
+  }
+
   async function evaluate(payload) {
+    if (window.MMF_OPENAI?.has() && liveMetrics(payload.transcript, 0).words >= 3) {
+      try {
+        return await openai(payload);
+      } catch (e) {
+        console.warn('OpenAI grading failed, falling back to the on-device grader.', e);
+        const res = heuristic(payload);
+        res.aiError = e.message;
+        return res;
+      }
+    }
     const endpoint = window.MMF_CONFIG && window.MMF_CONFIG.feedbackEndpoint;
     if (endpoint) {
       try {
@@ -151,5 +218,17 @@ window.FeedbackEngine = (() => {
     return heuristic(payload);
   }
 
-  return { liveMetrics, evaluate, targetSeconds, FILLERS };
+  // Live, on-device guess at which STAR parts a behavioural answer has covered so far.
+  const STAR_CUES = {
+    situation: ['when i was', 'at my', 'during', 'while i', 'last year', 'last summer', 'back in', 'situation', 'context', 'at the time', 'we were', 'internship'],
+    task: ['my role', 'my job', 'i was responsible', 'i needed to', 'i had to', 'the goal', 'task', 'was asked to', 'my responsibility', 'objective'],
+    action: ['i decided', 'i built', 'i created', 'i wrote', 'i reached out', 'i talked', 'i spoke', 'i proposed', 'i organized', 'i organised', 'i set up', 'so i', 'i started', 'i analysed', 'i analyzed', 'i led', 'first i', 'then i'],
+    result: ['as a result', 'in the end', 'result', 'outcome', 'which led', 'we ended', 'percent', '%', 'saved', 'improved', 'reduced', 'increased', 'learned', 'learnt', 'since then'],
+  };
+  const starLive = (text) => {
+    const t = ` ${String(text).toLowerCase()} `;
+    return Object.fromEntries(STAR.map((k) => [k, STAR_CUES[k].some((c) => t.includes(c))]));
+  };
+
+  return { liveMetrics, evaluate, followUp, starLive, targetSeconds, FILLERS };
 })();
