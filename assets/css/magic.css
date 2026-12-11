@@ -314,16 +314,17 @@
 .dd__menu li[aria-selected="true"] .dd__tick { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .dd__menu { animation: none; } .dd__chev { transition: none; } }
 
-/* ---------- MMF logo (official UofT MMF signature, transparent PNG) ---------- */
-.mmf-logo { display: inline-block; line-height: 0; }
-.mmf-logo img { display: block; width: auto; max-width: 100%; }
-.mmf-logo--hero { margin-bottom: 36px; }
-.mmf-logo--hero img { height: 52px; }
-.mmf-logo--footer { flex-basis: 100%; }
-.mmf-logo--footer img { opacity: .9; }
-.mmf-logo--footer img { height: 34px; }
+/* ---------- MMF logo: footer only, beside the copyright line ---------- */
+.footer__bottom {
+  flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding-top: 20px; border-top: 1px solid var(--line);
+}
+.footer__bottom .footer__note { flex-basis: auto; margin: 0; }
+.mmf-logo { display: block; flex-shrink: 0; line-height: 0; opacity: .85; transition: opacity .15s; }
+.mmf-logo:hover { opacity: 1; }
+.mmf-logo img { display: block; height: 30px; width: auto; }
 :root[data-theme="dark"] .mmf-logo img { filter: brightness(0) invert(1); }
 @media (max-width: 640px) {
-  .mmf-logo--hero img { height: 36px; }
-  .mmf-logo--hero { margin-bottom: 24px; }
+  .footer__bottom { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+  .mmf-logo img { height: 26px; }
 }
