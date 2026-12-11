@@ -24,11 +24,15 @@
     ...RB.mock.map((x) => fromBank(x, 'mock')),
     ...D.questions.filter((q) => q.topic === 'brainteasers').map((q) => ({ ...q, kind: 'teaser', firms: [], firm: '', role: '' })),
   ];
-  const LOGOS = [[/^BMO/, 'bmo'], [/^CIBC/, 'cibc'], [/^Manulife/, 'manulife'], [/^National Bank/, 'nbf'], [/^OMERS/, 'omers'],
-    [/OTPP/, 'otpp'], [/^RBC/, 'rbc'], [/^Scotiabank/, 'scotia'], [/^TD/, 'td']];
+  // Logo files in assets/logos. "wide" ones are wordmarks, shown at a fixed height.
+  const LOGOS = [[/^AON/, 'aon.png'], [/^BMO/, 'bmo.svg', true], [/^CIBC/, 'cibc.png'], [/^Cortland/, 'cortland.png'],
+    [/^Deloitte/, 'deloitte.png'], [/HOOPP/, 'hoopp.svg', true], [/IMCO/, 'imco.svg', true], [/^Manulife/, 'manulife.png'],
+    [/^National Bank/, 'nbf.png'], [/^OMERS/, 'omers.png'], [/^OPTrust/, 'optrust.png'], [/OTPP/, 'otpp.png'],
+    [/^PICTON/i, 'picton.png'], [/^Purpose/, 'purpose.png'], [/^PwC/, 'pwc.png'], [/^RBC/, 'rbc.svg'],
+    [/^Sagard/, 'sagard.png'], [/^Scotiabank/, 'scotia.svg'], [/^TD/, 'td.png']];
   D.bankFirms = [...new Set(RB.interviews.map((x) => x.firm))].sort((a, b) => a.localeCompare(b)).map((name) => {
     const hit = LOGOS.find(([re]) => re.test(name));
-    return { name, logo: hit ? `assets/logos/${hit[1]}.png` : null };
+    return { name, logo: hit ? `assets/logos/${hit[1]}` : null, wide: !!(hit && hit[2]) };
   });
 
   // ---------- helpers ----------
@@ -87,7 +91,8 @@
       document.body.style.overflow = 'hidden';
       this.onClose = onClose || null;
       renderMath(this.panel);
-      $('.modal__close', this.panel).focus({ preventScroll: true });
+      this.panel.setAttribute('tabindex', '-1');
+      this.panel.focus({ preventScroll: true });
     },
     close({ silent = false } = {}) {
       if (!this.isOpen) return;
@@ -347,9 +352,11 @@
         <button class="btn btn--sm btn--ghost ${saved ? 'is-on' : ''}" data-act="saved">${icon('bookmark')} ${saved ? 'Saved' : 'Save'}</button>
         <button class="btn btn--sm btn--primary" data-act="practice">${icon('mic')} Practise out loud</button>
         <span class="spacer"></span>
-        <span class="qd__credit">${isTeaser ? 'Classic brain teaser' : `Shared by ${esc(x.contributor)}`}</span>
+        <div class="qd__pager">
+        <span class="qd__count">${i >= 0 ? `${i + 1} of ${pool.length}` : ''}</span>
         <button class="icon-btn" data-nav="prev" data-go="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'} aria-label="Previous question">${icon('arrow-left')}</button>
         <button class="icon-btn" data-nav="next" data-go="${next ? next.id : ''}" ${next ? '' : 'disabled'} aria-label="Next question">${icon('arrow-right')}</button>
+        </div>
       </footer>
     </article>`;
   }
@@ -560,8 +567,77 @@
   // COMMAND PALETTE
   // =====================================================
   const pal = { el: $('#palette'), input: $('#paletteInput'), list: $('#paletteList'), items: [], idx: 0 };
+  // ---------- Account (kept in this browser for now) ----------
+  const user = () => S.state.user || null;
+  const initials = (n) => (n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  function renderAccountBtn() {
+    const b = $('#accountBtn'); const u = user();
+    b.href = u ? '#/account' : '#/login';
+    b.setAttribute('aria-label', u ? 'Your prep' : 'Sign in');
+    b.title = u ? `${u.name} · Your prep` : 'Sign in';
+    b.classList.toggle('is-signed-in', !!u);
+    b.innerHTML = u ? `<span class="avatar">${esc(initials(u.name))}</span>` : icon('user');
+  }
+  let authMode = 'signin';
+  function setAuthMode(m) {
+    authMode = m;
+    $$('[data-auth]').forEach((b) => { const on = b.dataset.auth === m; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+    $$('#authForm [data-only="signup"]').forEach((el) => { el.hidden = m !== 'signup'; });
+    $('#authTitle').textContent = m === 'signup' ? 'Create your account.' : 'Sign in.';
+    $('#authSubmit').textContent = m === 'signup' ? 'Create account' : 'Sign in';
+    $('#authError').hidden = true;
+  }
+  function initAuth() {
+    $$('[data-auth]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
+    $('#authForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const email = String(f.get('email') || '').trim().toLowerCase();
+      const fail = (msg) => { const err = $('#authError'); err.textContent = msg; err.hidden = false; };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Enter a valid email address.');
+      const known = S.state.accounts || {};
+      let u = known[email];
+      if (authMode === 'signin' && !u) return fail('No account with that email on this device. Create one instead.');
+      if (authMode === 'signup') {
+        const name = String(f.get('name') || '').trim();
+        if (!name) return fail('Enter your name.');
+        u = { name, email, cohort: String(f.get('cohort') || ''), since: Date.now() };
+        S.set('accounts', { ...known, [email]: u });
+      }
+      S.set('user', u);
+      e.target.reset();
+      toast(`Signed in as ${u.name}`);
+      location.hash = '#/account';
+    });
+    $('#signOut').addEventListener('click', () => { S.set('user', null); toast('Signed out'); location.hash = '#/home'; });
+    renderAccountBtn();
+  }
+  function renderAccount() {
+    const u = user(); if (!u) return;
+    const solved = Object.keys(S.state.solved).filter((id) => qById[id]);
+    const saved = Object.entries(S.state.saved).filter(([id]) => qById[id]).sort((a, b) => b[1] - a[1]);
+    const sessions = (S.state.sessions || []).slice().reverse();
+    $('#accHello').textContent = `Hi, ${u.name.split(/\s+/)[0]}.`;
+    $('#accMeta').textContent = [u.cohort, u.email].filter(Boolean).join(' · ');
+    const stat = (n, label) => `<div class="acc-stat"><b>${n}</b><span>${label}</span></div>`;
+    $('#accStats').innerHTML = stat(`${solved.length}<small>/${BANK.length + TEASERS.length}</small>`, 'questions solved')
+      + stat(saved.length, 'saved for later') + stat(sessions.length, 'mock interviews');
+    $('#accSaved').innerHTML = saved.length
+      ? saved.slice(0, 8).map(([id]) => {
+        const q = qById[id]; const page = q.kind === 'teaser' ? 'brainteasers' : 'questions';
+        return `<li><a href="#/${page}/${q.id}"><span>${esc(q.title)}</span><span class="muted small">${esc(q.firm || topicById[q.topic].name)}</span></a></li>`;
+      }).join('')
+      : '<li class="acc-empty">Nothing saved yet. Use <b>Save</b> on any question.</li>';
+    $('#accSessions').innerHTML = sessions.length
+      ? sessions.slice(0, 6).map((x) => `<li><span>${esc(x.track ? (topicById[x.track]?.name || 'Mock interview') : 'All topics')}</span><span class="muted small">${x.n} question${x.n === 1 ? '' : 's'} · ${new Date(x.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · <b>${(+x.score).toFixed(1)}</b>/10</span></li>`).join('')
+      : '<li class="acc-empty">No mock interviews yet. <a href="#/interview">Start one</a>.</li>';
+  }
+  viewHandlers.login = { enter() { if (user()) { location.replace('#/account'); return; } setAuthMode(authMode); } };
+  viewHandlers.account = { enter() { if (!user()) { location.replace('#/login'); return; } renderAccount(); } };
+  document.addEventListener('mmf:store', () => { renderAccountBtn(); if (currentPage === 'account') renderAccount(); });
+
   const PAGES = [
-    ['Home', '#/home', 'grid'], ['Mock interview', '#/interview', 'mic'], ['Interview questions', '#/questions', 'file'], ['Brain teasers', '#/brainteasers', 'bulb'], ['Add a question', '#/contribute', 'plus'],
+    ['Home', '#/home', 'grid'], ['Mock interview', '#/interview', 'mic'], ['Interview questions', '#/questions', 'file'], ['Brain teasers', '#/brainteasers', 'bulb'], ['Add a question', '#/contribute', 'plus'], ['Your prep', '#/account', 'user'],
   ];
 
   function openPalette() {
@@ -640,6 +716,7 @@
   renderHome();
   buildFilters();
   initContribute();
+  initAuth();
   onScroll();
   document.addEventListener('DOMContentLoaded', route);
 })();

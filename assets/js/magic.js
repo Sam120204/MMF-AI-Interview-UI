@@ -35,7 +35,7 @@
     // The firms that appear in the real question bank (set up by app.js from bank.js).
     const firms = window.MMF_DATA.bankFirms || [];
     const items = firms.map((e) => `<span class="mu-logo">${e.logo
-      ? `<img src="${e.logo}" alt="" loading="lazy" />`
+      ? `<img class="${e.wide ? 'is-wide' : ''}" src="${e.logo}" alt="" loading="lazy" />`
       : `<span class="mu-logo__mono" aria-hidden="true">${esc(e.name.replace(/[^A-Za-z]/g, '')[0] || '?')}</span>`}${esc(e.name)}</span>`).join('');
     marquee.innerHTML = `<div class="mu-marquee__track">${items}</div><div class="mu-marquee__track" aria-hidden="true">${items}</div>`;
   }

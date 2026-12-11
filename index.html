@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="assets/css/styles.css?v=7" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=5" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=8" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -39,6 +39,8 @@
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
       <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
       <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
@@ -112,6 +114,9 @@
           <svg class="i i--sun"><use href="#i-sun"/></svg>
           <svg class="i i--moon"><use href="#i-moon"/></svg>
         </button>
+        <a class="icon-btn nav__account" id="accountBtn" href="#/login" aria-label="Sign in" title="Sign in">
+          <svg class="i"><use href="#i-user"/></svg>
+        </a>
         <button class="icon-btn nav__menu" id="menuToggle" aria-label="Open menu" aria-expanded="false">
           <svg class="i"><use href="#i-menu"/></svg>
         </button>
@@ -123,6 +128,7 @@
 
     <!-- ============ HOME ============ -->
     <section class="view" data-view="home">
+      <div class="home-first">
       <div class="container home-hero">
         <div class="home-hero__copy">
           <h1 class="display home-hero__title">Get the <span class="mu-rotate" data-words="quant|trading|risk|research"><span class="mu-rotate__word">quant</span></span> offer.</h1>
@@ -138,11 +144,12 @@
         <p class="mu-marquee-wrap__label">Questions reported from interviews at</p>
         <div class="mu-marquee" id="muMarquee"></div>
       </div>
+      </div>
 
 
       <div class="container section section--tight">
         <div class="bento">
-          <a class="bento-card bento-card--tall" href="#/interview">
+          <a class="bento-card" href="#/interview">
             <img src="https://images.unsplash.com/photo-1715217033213-1f928870dd11?auto=format&fit=crop&q=80&w=1200" alt="University College, University of Toronto" loading="lazy" />
             <div class="bento-card__body">
               <h3>Mock interview</h3>
@@ -363,6 +370,66 @@
     </section>
 
     <!-- ============ CONTRIBUTE ============ -->
+    <!-- ============ SIGN IN ============ -->
+    <section class="view" data-view="login" hidden>
+      <div class="container auth">
+        <div class="auth__photo" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1759092563766-ebb1ef8259df?auto=format&fit=crop&q=80&w=1000" alt="" />
+        </div>
+        <div class="auth__form-wrap">
+          <h1 class="display auth__title" id="authTitle">Sign in.</h1>
+          <p class="lede" id="authLede">Keep your solved questions, saved questions, notes and mock interview scores in one place.</p>
+          <div class="segmented segmented--lg auth__seg" role="tablist" aria-label="Sign in or create an account">
+            <button class="is-active" data-auth="signin" role="tab" aria-selected="true">Sign in</button>
+            <button data-auth="signup" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <form class="auth__form" id="authForm" novalidate>
+            <label class="field" data-only="signup">
+              <span class="field__label">Name</span>
+              <input class="input" name="name" autocomplete="name" placeholder="Your name" />
+            </label>
+            <label class="field">
+              <span class="field__label">Email</span>
+              <input class="input" name="email" type="email" autocomplete="email" placeholder="you@mail.utoronto.ca" required />
+            </label>
+            <label class="field" data-only="signup">
+              <span class="field__label">Cohort</span>
+              <select class="select" name="cohort">
+                <option>MMF ’27</option><option>MMF ’26</option><option>MMF ’28</option><option>Other</option>
+              </select>
+            </label>
+            <p class="auth__error" id="authError" hidden></p>
+            <button class="btn btn--primary btn--lg auth__submit" type="submit" id="authSubmit">Sign in</button>
+            <p class="muted small">For now your account lives in this browser only. Nothing is sent to a server.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ YOUR PREP (signed in) ============ -->
+    <section class="view" data-view="account" hidden>
+      <div class="container">
+        <header class="page-head account-head">
+          <div>
+            <h1 class="display" id="accHello">Your prep.</h1>
+            <p class="lede" id="accMeta"></p>
+          </div>
+          <button class="btn btn--ghost" id="signOut"><svg class="i"><use href="#i-logout"/></svg> Sign out</button>
+        </header>
+        <div class="acc-stats" id="accStats"></div>
+        <div class="acc-cols">
+          <section>
+            <h2 class="acc-h">Saved questions</h2>
+            <ul class="acc-list" id="accSaved"></ul>
+          </section>
+          <section>
+            <h2 class="acc-h">Recent mock interviews</h2>
+            <ul class="acc-list" id="accSessions"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <section class="view" data-view="contribute" hidden>
       <div class="container">
         <header class="page-head">
@@ -453,9 +520,9 @@
   <script defer src="assets/js/store.js?v=6"></script>
   <script defer src="assets/js/feedback.js?v=6"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
-  <script defer src="assets/js/app.js?v=7"></script>
+  <script defer src="assets/js/app.js?v=8"></script>
   <script defer src="assets/js/interview.js?v=7"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
-  <script defer src="assets/js/magic.js?v=4"></script>
+  <script defer src="assets/js/magic.js?v=5"></script>
 </body>
 </html>
