@@ -53,7 +53,7 @@
 
   // ---------- Ripple Button ----------
   document.addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest && e.target.closest('.btn');
+    const btn = e.target.closest && e.target.closest('.btn:not(.mu-rainbow)'); // the rainbow button has its own glow
     if (!btn || reduced) return;
     const r = btn.getBoundingClientRect();
     const d = Math.max(r.width, r.height) * 2;

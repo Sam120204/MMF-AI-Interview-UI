@@ -352,3 +352,45 @@
 /* Primary buttons and toasts swap colours with the theme, so follow their own text colour. */
 .btn--primary::selection, .btn--primary *::selection,
 .toast::selection, .toast *::selection { background: color-mix(in srgb, var(--bg) 30%, transparent); color: var(--bg); }
+
+/* ---------- Rainbow Button (Magic UI rainbow-button, ported to plain CSS) ---------- */
+.mu-rainbow {
+  --color-1: oklch(66.2% 0.225 25.9);
+  --color-2: oklch(60.4% 0.26 302);
+  --color-3: oklch(69.6% 0.165 251);
+  --color-4: oklch(80.2% 0.134 225);
+  --color-5: oklch(90.7% 0.231 133);
+  --rb-fill: #121213;
+  --rb-fill-fade: rgba(18, 18, 19, .6);
+  --rb-fill-clear: rgba(18, 18, 19, 0);
+  --rb-rainbow: linear-gradient(90deg, var(--color-1), var(--color-5), var(--color-3), var(--color-4), var(--color-2));
+  position: relative; isolation: isolate; overflow: visible;
+  border: 2px solid transparent; border-radius: 12px;
+  color: #fff;
+  background:
+    linear-gradient(var(--rb-fill), var(--rb-fill)) padding-box,
+    linear-gradient(var(--rb-fill) 50%, var(--rb-fill-fade) 80%, var(--rb-fill-clear)) border-box,
+    var(--rb-rainbow) border-box;
+  background-size: 200%;
+  animation: mu-rainbow 2s linear infinite;
+  transition: transform .2s var(--ease);
+}
+/* The soft rainbow glow under the button. */
+.mu-rainbow::before {
+  content: ""; position: absolute; z-index: -1;
+  bottom: -20%; left: 50%; width: 60%; height: 20%; transform: translateX(-50%);
+  background: var(--rb-rainbow); background-size: 200%;
+  filter: blur(.75rem);
+  animation: mu-rainbow 2s linear infinite;
+}
+.mu-rainbow:hover { color: #fff; transform: translateY(-1px); }
+.mu-rainbow .i { color: currentColor; }
+@keyframes mu-rainbow { 0% { background-position: 0%; } 100% { background-position: 200%; } }
+:root[data-theme="dark"] .mu-rainbow {
+  --rb-fill: #fff; --rb-fill-fade: rgba(255, 255, 255, .6); --rb-fill-clear: rgba(0, 0, 0, 0);
+  color: #121213;
+}
+:root[data-theme="dark"] .mu-rainbow:hover { color: #121213; }
+.mu-rainbow::selection, .mu-rainbow *::selection { background: rgba(255, 255, 255, .28); color: #fff; }
+:root[data-theme="dark"] .mu-rainbow::selection, :root[data-theme="dark"] .mu-rainbow *::selection { background: rgba(18, 18, 19, .18); color: #121213; }
+@media (prefers-reduced-motion: reduce) { .mu-rainbow, .mu-rainbow::before { animation: none; } }
