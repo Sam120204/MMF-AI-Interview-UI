@@ -10,6 +10,8 @@ python -m http.server 8000   # then visit http://localhost:8000
 
 > The microphone only works over `https://` or `localhost`, not `file://`.
 
+The mock interview asks each visitor for their own OpenAI API key before it opens. The key is stored in their browser's localStorage and sent only to `api.openai.com`. It's used to grade answers, read questions aloud and write follow-up questions. If an OpenAI call fails, the page falls back to the browser's voice and the on-device grader. Models are set in `config.js`.
+
 ## Structure
 
 ```
@@ -20,7 +22,8 @@ assets/js/data.js       Questions, firms, reports, study plans, books  ← conte
 assets/js/store.js      localStorage progress (solved, saved, sessions, drills)
 assets/js/feedback.js   Answer grading (on-device heuristic or your LLM endpoint)
 assets/js/app.js        Router, home, question bank, firms, resources, contribute, ⌘K search
-assets/js/interview.js  Voice mock interview (speech in and out, live metrics, orb)
+assets/js/interview.js  Voice mock interview (speech in and out, live metrics, orb, STAR board)
+assets/js/openai.js     OpenAI calls with the visitor's own key (grading, voice, follow-ups)
 assets/js/drills.js     Mental-math sprint
 ```
 

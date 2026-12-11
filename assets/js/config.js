@@ -8,6 +8,11 @@ window.MMF_CONFIG = {
   // Expected JSON: same shape as FeedbackEngine.evaluate() returns.
   feedbackEndpoint: null,
 
+  // The mock interview asks each visitor for their own OpenAI API key (kept in their browser).
+  // These are the models it calls with that key.
+  openaiModel: 'gpt-4o-mini',          // grading and follow-up questions
+  openaiTtsModel: 'gpt-4o-mini-tts',   // the interviewer's voice
+
   // Where contribution-form submissions are sent (e.g. a Google Apps Script web app,
   // Formspree endpoint, or a serverless function that opens a GitHub PR).
   // Leave null to show the JSON so contributors can paste it into an issue / email.
