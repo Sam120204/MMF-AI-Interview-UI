@@ -144,17 +144,6 @@
 }
 @keyframes mu-ripple { to { transform: scale(1); opacity: 0; } }
 
-/* ---------- Pulsating Button (idle mic) ---------- */
-.call__mic { position: relative; }
-.call__mic:not(.is-recording):not(:disabled)::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  animation: mu-pulse 1.8s ease-out infinite;
-}
-@keyframes mu-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
-  100% { box-shadow: 0 0 0 18px transparent; }
-}
-
 /* ---------- Text Animate (page titles blur in word by word) ---------- */
 .mu-word { display: inline-block; white-space: pre; }
 .mu-words-in .mu-word { animation: mu-blur-in .6s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
@@ -222,7 +211,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mu-shimmer::before, .mu-marquee__track, .call__mic::after, .mu-words-in .mu-word { animation: none !important; }
+  .mu-shimmer::before, .mu-marquee__track, .mu-words-in .mu-word { animation: none !important; }
   .sd-reveal { filter: none; }
   .bento-card__body { transform: none; }
   .bento-card__cta { opacity: 1; }

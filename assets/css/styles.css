@@ -2150,9 +2150,10 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 }
 .call__mic .i { width: 19px; height: 19px; }
 .call__mic .i--stop { display: none; }
-.call__mic:hover:not(:disabled) { transform: translateY(-1px); }
+.call__mic:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 85%, var(--accent)); }
+.call__mic:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .call__mic:disabled { opacity: .4; cursor: not-allowed; }
-.call__mic.is-recording { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 calc(3px + var(--you) * 12px) var(--accent-soft); }
+.call__mic.is-recording { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 calc(var(--you) * 8px) var(--accent-soft); }
 .call__mic.is-recording .i--mic { display: none; }
 .call__mic.is-recording .i--stop { display: block; }
 .call__submit { height: 46px; padding: 0 18px; border-radius: 999px; }
@@ -2216,4 +2217,20 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .sweep, .sweep-shimmer, .qlist__draw, .call__rec { animation: none !important; }
+}
+
+/* While interviewing, the card fills the screen: no page title, no footer,
+   and the question list scrolls inside the card. */
+body.in-call .footer,
+body.in-call [data-view="interview"] .page-head { display: none; }
+body.in-call [data-view="interview"] > .container { max-width: 1440px; padding-top: 20px; padding-bottom: 20px; }
+body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540px; }
+.call__rail { min-height: 0; }
+.call__rail .qlist { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 10px; scrollbar-width: thin; }
+.call__stage { min-height: 0; }
+.call__screen { overflow-y: auto; }
+@media (max-width: 900px) {
+  body.in-call .call { height: auto; min-height: 0; }
+  body.in-call .footer { display: block; }
+  .call__rail .qlist { max-height: none; overflow: visible; }
 }

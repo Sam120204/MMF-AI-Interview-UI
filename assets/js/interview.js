@@ -360,6 +360,7 @@
     el.setup.hidden = true;
     el.summary.hidden = true;
     el.session.hidden = false;
+    document.body.classList.add('in-call');
     el.trackTag.textContent = label;
     clearInterval(sess.tick);
     sess.tick = setInterval(() => {
@@ -367,7 +368,7 @@
       el.timer.textContent = fmt((Date.now() - sess.startedAt) / 1000);
     }, 500);
     startOrb();
-    window.scrollTo({ top: el.session.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     ask();
   }
 
@@ -636,6 +637,7 @@
     sess.finishing = true;
     await teardown();
     el.session.hidden = true;
+    document.body.classList.remove('in-call');
     if (!sess.results.some(Boolean)) { sess = null; el.setup.hidden = false; renderSetup(); return; }
 
     // Wait for any answers still being graded.
