@@ -140,7 +140,7 @@
     $('#dOps')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-op]'); if (!b) return;
       const o = b.dataset.op;
-      if (opts.ops.has(o) && opts.ops.size === 1) return M.toast('Keep at least one operation');
+      if (opts.ops.has(o) && opts.ops.size === 1) return M.toast('Keep at least one operation', 'error');
       opts.ops.has(o) ? opts.ops.delete(o) : opts.ops.add(o);
       renderSetup();
     });

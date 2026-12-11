@@ -70,13 +70,21 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  // Notification card under the nav. kind: 'success' | 'error' | 'info'.
+  function toast(msg, kind = 'info') {
     const t = $('#toast');
-    t.textContent = msg;
+    const ic = { success: 'check', error: 'x', info: 'message' }[kind] || 'message';
+    t.className = `toast toast--${kind}`;
+    t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    t.innerHTML = `<span class="toast__ic">${icon(ic)}</span><p class="toast__msg">${esc(msg)}</p>
+      <button class="toast__close" type="button" aria-label="Dismiss">${icon('x')}</button>`;
+    $('.toast__close', t).addEventListener('click', () => t.classList.remove('is-on'));
+    void t.offsetWidth; // restart the slide-in
     t.classList.add('is-on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('is-on'), 2600);
+    toastTimer = setTimeout(() => t.classList.remove('is-on'), kind === 'error' ? 5000 : 3200);
   }
+
 
   // ---------- modal ----------
   const modal = {
@@ -222,8 +230,8 @@
       if (act) {
         e.stopPropagation();
         const on = S.toggle(act.dataset.act, card.dataset.qid);
-        if (act.dataset.act === 'solved') toast(on ? 'Marked as solved' : 'Unmarked');
-        else toast(on ? 'Saved to your list' : 'Removed from saved');
+        if (act.dataset.act === 'solved') toast(on ? 'Marked as solved' : 'Unmarked', on ? 'success' : 'info');
+        else toast(on ? 'Saved to your list' : 'Removed from saved', on ? 'success' : 'info');
         renderBank();
         return;
       }
@@ -534,20 +542,20 @@
   function initContribute() {
     renderContribForm();
     $('#contribPreview').addEventListener('click', () => {
-      const d = collect(); if (!d) return toast('Fill in the required fields first');
+      const d = collect(); if (!d) return toast('Fill in the required fields first', 'error');
       modal.open(previewHTML(d));
     });
     $('#contribForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const d = collect(); if (!d) return toast('Fill in the required fields first');
+      const d = collect(); if (!d) return toast('Fill in the required fields first', 'error');
       if (C.submissionEndpoint) {
         try {
           const res = await fetch(C.submissionEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
           if (!res.ok) throw new Error(res.status);
           e.target.reset(); renderContribForm();
-          return toast('Thanks! Your submission is in the review queue.');
+          return toast('Thanks! Your submission is in the review queue.', 'success');
         } catch (err) {
-          toast('Submission failed. Showing a copyable version instead.');
+          toast('Submission failed. Showing a copyable version instead.', 'error');
         }
       }
       const json = JSON.stringify(d, null, 2);
@@ -559,7 +567,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--primary" data-copy>${icon('copy')} Copy JSON</button><a class="btn btn--ghost" href="${mail}">${icon('send')} Email maintainers</a></div>
       </div>`);
       $('[data-copy]', modal.panel).addEventListener('click', () => {
-        navigator.clipboard?.writeText(json).then(() => toast('Copied to clipboard'), () => toast('Copy failed. Select the text manually.'));
+        navigator.clipboard?.writeText(json).then(() => toast('Copied to clipboard', 'success'), () => toast('Copy failed. Select the text manually.', 'error'));
       });
     });
 
@@ -614,7 +622,7 @@
       }
       S.set('user', u);
       e.target.reset();
-      toast(`Signed in as ${u.name}`);
+      toast(`Signed in as ${u.name}`, 'success');
       location.hash = '#/account';
     });
     $('#signOut').addEventListener('click', () => { S.set('user', null); toast('Signed out'); location.hash = '#/home'; });

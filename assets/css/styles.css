@@ -798,18 +798,31 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
    TOAST
    ========================================================= */
 .toast {
-  position: fixed; left: 50%; bottom: 28px; z-index: 100;
-  transform: translate(-50%, 20px);
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--ink); color: var(--bg);
-  font-size: 14px; font-weight: 500;
+  position: fixed; top: calc(var(--nav-h) + 14px); right: 20px; z-index: 200;
+  display: flex; align-items: flex-start; gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 14px 12px 14px 14px;
+  border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-lg);
+  font-size: 14px; line-height: 1.45;
   opacity: 0; pointer-events: none;
+  transform: translateX(16px);
   transition: opacity .2s, transform .25s var(--ease);
-  max-width: calc(100vw - 32px);
 }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.toast:empty { display: none; }
+.toast__ic { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.toast__ic .i { width: 14px; height: 14px; }
+.toast--success .toast__ic { background: var(--pos-soft); color: var(--pos); }
+.toast--error .toast__ic { background: var(--neg-soft); color: var(--neg); }
+.toast__msg { flex: 1; margin: 3px 0 0; font-weight: 500; }
+.toast__close { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-3); }
+.toast__close:hover { background: var(--surface-2); color: var(--ink); }
+.toast__close .i { width: 14px; height: 14px; }
+@media (max-width: 640px) { .toast { top: calc(var(--nav-h) + 8px); right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .toast { transition: opacity .2s; transform: none; } }
 
 /* =========================================================
    MOCK INTERVIEW

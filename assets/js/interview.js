@@ -109,7 +109,7 @@
       $('#ivKeyInput').value = '';
       $('#ivKey').hidden = true;
       enterView();
-      toast('Key saved. You\'re ready to start.');
+      toast('Key saved. You\'re ready to start.', 'success');
     });
     $('#ivKeyRemove').addEventListener('click', () => {
       AI.clearKey();
@@ -134,7 +134,7 @@
     initKey();
     $('#ivStart').addEventListener('click', () => {
       const qs = pickQuestions();
-      if (!qs.length) return toast('No questions match these settings yet');
+      if (!qs.length) return toast('No questions match these settings yet', 'error');
       start(qs, topicName(cfg.topic));
     });
   }
@@ -278,7 +278,7 @@
       });
     } catch (e) {
       console.warn('OpenAI voice failed, using the browser voice.', e);
-      if (e.status === 401) toast('OpenAI rejected your key. Update it on the setup screen.');
+      if (e.status === 401) toast('OpenAI rejected your key. Update it on the setup screen.', 'error');
       return speakBrowser(text);
     }
   }
@@ -307,7 +307,7 @@
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
         sess.listening = false;
-        toast('Microphone unavailable. Switched to typing.');
+        toast('Microphone unavailable. Switched to typing.', 'error');
         switchToTyping();
       }
     };
@@ -513,7 +513,7 @@
       if (!sess) return;
     }
     if (!prompt && q.followUps?.length) prompt = q.followUps[Math.floor(Math.random() * q.followUps.length)];
-    if (!prompt) { toast('Could not write a follow-up. Try again.'); const b = $('#ivFollow'); if (b) { b.disabled = false; b.lastChild.textContent = ' Take a follow-up question'; } return; }
+    if (!prompt) { toast('Could not write a follow-up. Try again.', 'error'); const b = $('#ivFollow'); if (b) { b.disabled = false; b.lastChild.textContent = ' Take a follow-up question'; } return; }
     sess.questions.splice(sess.i + 1, 0, {
       id: `${q.id}~fu`, parentId: q.id, isFollowUp: true,
       title: `Follow-up: ${q.title}`, prompt, spoken: spoken || plain(prompt),
