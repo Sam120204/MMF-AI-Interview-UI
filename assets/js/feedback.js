@@ -239,5 +239,34 @@ Delivery metrics: ${m.words} words in ${Math.round(durationSec || 0)} s${!typed 
     return Object.fromEntries(STAR.map((k) => [k, STAR_CUES[k].some((c) => t.includes(c))]));
   };
 
-  return { liveMetrics, evaluate, followUp, starLive, targetSeconds, FILLERS };
+  // End-of-session summary, written by OpenAI from every question and answer.
+  async function summarize(answered) {
+    const lines = answered.map(({ q, r }, i) => `Q${i + 1}${q.isFollowUp ? ' (follow-up)' : ''}: ${plainText(q.prompt)}\n${r
+      ? `Answer (${r.durationSec ? Math.round(r.durationSec) + ' s' : 'typed'}): """${r.text}"""\nScore: ${r.res.overall}/10`
+      : 'Skipped.'}`).join('\n\n');
+    const r = await window.MMF_OPENAI.chatJSON(
+      `You are the interviewer who just finished a mock interview with a UofT Master of Mathematical Finance candidate. Write a short summary of the interview for the candidate, in the second person ("you"): 3-4 sentences covering what went well overall, the most important thing to fix, and one concrete thing to practise next. Be specific to their answers. Use LaTeX between $...$ for any maths. Reply as JSON: {"summary": "..."}`,
+      lines,
+    );
+    return String(r.summary || '').trim();
+  }
+
+  // On-device fallback: built from the per-question results.
+  function summarizeLocal(answered, overall) {
+    const done = answered.filter((x) => x.r);
+    const skipped = answered.length - done.length;
+    const best = done.slice().sort((a, b) => b.r.res.overall - a.r.res.overall)[0];
+    const worst = done.slice().sort((a, b) => a.r.res.overall - b.r.res.overall)[0];
+    const fixes = {};
+    done.forEach(({ r }) => (r.res.improvements || []).forEach((t) => { fixes[t] = (fixes[t] || 0) + 1; }));
+    const topFix = Object.entries(fixes).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const title = (x) => plainText(x.q.prompt).replace(/\?$/, '').slice(0, 70);
+    const parts = [`You answered ${done.length} of ${answered.length} question${answered.length === 1 ? '' : 's'} with an average score of ${overall.toFixed(1)} out of 10${skipped ? ` and skipped ${skipped}` : ''}.`];
+    if (best && done.length > 1) parts.push(`Your strongest answer was on "${title(best)}" (${best.r.res.overall.toFixed(1)}).`);
+    if (worst && worst !== best) parts.push(`"${title(worst)}" needs the most work (${worst.r.res.overall.toFixed(1)}).`);
+    if (topFix) parts.push(`The thing to work on first: ${topFix.charAt(0).toLowerCase()}${topFix.slice(1)}`);
+    return parts.join(' ');
+  }
+
+  return { liveMetrics, evaluate, followUp, summarize, summarizeLocal, starLive, targetSeconds, FILLERS };
 })();

@@ -145,8 +145,8 @@
 @keyframes mu-ripple { to { transform: scale(1); opacity: 0; } }
 
 /* ---------- Pulsating Button (idle mic) ---------- */
-.ctrl--mic { position: relative; }
-.ctrl--mic:not(.is-recording)::after {
+.call__btn--mic { position: relative; }
+.call__btn--mic:not(.is-recording):not(:disabled)::after {
   content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   animation: mu-pulse 1.8s ease-out infinite;
 }
@@ -222,7 +222,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mu-shimmer::before, .mu-marquee__track, .ctrl--mic::after, .mu-words-in .mu-word { animation: none !important; }
+  .mu-shimmer::before, .mu-marquee__track, .call__btn--mic::after, .mu-words-in .mu-word { animation: none !important; }
   .sd-reveal { filter: none; }
   .bento-card__body { transform: none; }
   .bento-card__cta { opacity: 1; }

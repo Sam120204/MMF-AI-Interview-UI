@@ -25,7 +25,8 @@
   const el = {
     setup: $('#ivSetup'), session: $('#ivSession'), summary: $('#ivSummary'),
     status: $('#ivStatus'), question: $('#ivQuestion'), mic: $('#ivMic'), type: $('#ivType'),
-    play: $('#ivPlay'), star: $('#ivStar'), preview: $('#ivPreview'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
+    play: $('#ivPlay'), star: $('#ivStar'), preview: $('#ivPreview'),
+    call: $('#ivCall'), qlist: $('#ivQList'), qcount: $('#ivQCount'), qnum: $('#ivQNum'), qmeta: $('#ivQMeta'), tabs: $('#ivTabs'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
     feedback: $('#ivFeedback'), timer: $('#ivTimer'), progress: $('#ivProgress'), trackTag: $('#ivTrackTag'),
   };
 
@@ -176,6 +177,7 @@
   function setOrb(mode) {
     orb.mode = mode;
     orb.el.dataset.state = mode;
+    el.call.dataset.state = mode;
   }
 
   function drawOrb(ts) {
@@ -190,6 +192,7 @@
     orb.angle = (orb.angle + dt * (ORB_SPEED[orb.mode] || 18)) % 360;
     orb.el.style.setProperty('--siri-angle', `${orb.angle.toFixed(2)}deg`);
     orb.el.style.setProperty('--amp', orb.level.toFixed(3));
+    el.call.style.setProperty('--you', orb.mode === 'listening' ? orb.level.toFixed(3) : '0');
     orb.raf = requestAnimationFrame(drawOrb);
   }
   const startOrb = () => { if (!orb.raf && !reduceMotion) { orb.last = 0; orb.raf = requestAnimationFrame(drawOrb); } };
@@ -317,6 +320,7 @@
     startMeter();
     setOrb('listening');
     setState('listening');
+    showTab('feedback');
   }
 
   function stopListening() {
@@ -351,6 +355,8 @@
   // SESSION FLOW
   // =====================================================
   function start(questions, label) {
+    const name = S.state.user?.name || '';
+    $('#ivSelfAvatar').textContent = name ? name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : 'You';
     sess = {
       questions, label, i: 0, results: [], startedAt: Date.now(), token: 0,
       finalText: '', interim: '', typed: !SR, listening: false, speakMs: 0, listenStart: 0, typedStart: 0, rec: null,
@@ -382,6 +388,7 @@
     renderProgress();
     renderQuestion(q);
     renderStar(q);
+    showTab('questions');
     renderLivePanel(q);
     renderTranscript();
     renderPreview();
@@ -427,11 +434,16 @@
       evaluating: 'Evaluating your answer…',
       reviewed: `${icon('check')} Review your feedback`,
     }[s];
-    el.status.innerHTML = msg;
+    if (el.status.dataset.s !== s) {
+      el.status.dataset.s = s;
+      el.status.innerHTML = `<span class="sweep">${msg}</span>`;
+    }
     el.mic.classList.toggle('is-recording', s === 'listening');
     el.mic.disabled = s === 'evaluating' || s === 'reviewed' || !SR;
     el.play.disabled = s === 'evaluating' || s === 'reviewed';
-    $('span', el.play).textContent = s === 'asking' ? 'Stop' : 'Read aloud';
+    const playLabel = s === 'asking' ? 'Stop reading' : 'Read the question aloud';
+    el.play.title = playLabel; el.play.setAttribute('aria-label', playLabel);
+    el.play.classList.toggle('is-on', s === 'asking');
     el.type.disabled = s === 'evaluating' || s === 'reviewed';
     el.typed.disabled = s === 'evaluating' || s === 'reviewed';
     el.submit.disabled = !(['listening', 'paused', 'typing', 'ready'].includes(s) && answerText().length > 0);
@@ -441,15 +453,64 @@
   }
 
   function renderProgress() {
-    el.progress.innerHTML = sess.questions.map((_, i) => `<i class="${i < sess.i ? 'done' : i === sess.i ? 'now' : ''}"></i>`).join('') +
-      `<span class="muted small" style="margin-left:6px">${sess.i + 1} / ${sess.questions.length}</span>`;
+    el.progress.textContent = `Question ${sess.i + 1} of ${sess.questions.length}`;
+    renderQList();
   }
+
+  // Question list (after SmoothUI's ai-task-list): a box per question that draws a
+  // check once it's answered, with the start of your answer and its score.
+  function renderQList() {
+    if (!sess) return;
+    const n = sess.questions.length;
+    const done = sess.results.filter(Boolean).length;
+    el.qcount.textContent = `${done}/${n}`;
+    const aria = { done: 'Answered', skipped: 'Skipped', now: 'Current question', pending: 'Not asked yet' };
+    el.qlist.innerHTML = sess.questions.map((q, i) => {
+      const r = sess.results[i];
+      const status = r ? 'done' : i === sess.i ? 'now' : i < sess.i ? 'skipped' : 'pending';
+      const text = r ? r.text.replace(/\s+/g, ' ') : '';
+      const snippet = text.length > 110 ? `${text.slice(0, 110)}…` : text;
+      return `<li class="qlist__item is-${status}">
+        <div class="qlist__top">
+          <span class="qlist__n">${String(i + 1).padStart(2, '0')}</span>
+          ${q.isFollowUp ? '<span class="qlist__fu">Follow-up</span>' : ''}
+          ${r ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : ''}
+          <span class="qlist__box" role="img" aria-label="${aria[status]}">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="3.5"/>${status === 'done' ? '<path class="qlist__draw" d="M3.5 7.5 6 10l4.5-5.5" pathLength="1"/>' : ''}</svg>
+          </span>
+        </div>
+        <p class="qlist__q">${esc(plain(q.prompt))}</p>
+        ${r ? `<p class="qlist__a">${esc(snippet)}</p>` : ''}
+        ${status === 'skipped' ? '<p class="qlist__a">Skipped</p>' : ''}
+      </li>`;
+    }).join('');
+  }
+
+  // Side panel tabs (after SmoothUI's tabs: one indicator that slides to the active tab).
+  function showTab(name) {
+    $$('.tabs__tab', el.tabs).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    $$('.iv-side__panel').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+    moveTabIndicator();
+  }
+  function moveTabIndicator() {
+    const t = $('.tabs__tab[aria-selected="true"]', el.tabs);
+    const ind = $('.tabs__ind', el.tabs);
+    if (!t || !t.offsetWidth) return;
+    ind.style.width = `${t.offsetWidth}px`;
+    ind.style.transform = `translateX(${t.offsetLeft}px)`;
+  }
+  el.tabs.addEventListener('click', (e) => { const t = e.target.closest('.tabs__tab'); if (t) showTab(t.dataset.tab); });
+  window.addEventListener('resize', moveTabIndicator);
 
   function renderQuestion(q) {
     const show = $('#ivShowText').checked;
-    const label = q.isFollowUp
-      ? `<small><span class="fu-tag">Follow-up</span> · ${esc(topicName(q.topic))}</small>`
-      : `<small>${esc(topicName(q.topic))}${q.firm ? ` · Asked at ${esc(q.firm)}` : ''}</small>`;
+    const label = '';
+    el.qnum.textContent = q.isFollowUp ? 'Follow-up question' : `Question ${sess.i + 1}`;
+    el.qmeta.innerHTML = [
+      `<span class="chip">${esc(topicName(q.topic))}</span>`,
+      q.firm ? `<span class="chip">${icon('building')} ${esc(q.firm)}</span>` : '',
+      q.round ? `<span class="chip">${esc(q.round)}</span>` : '',
+    ].join('');
     el.question.classList.toggle('is-hidden-text', !show);
     el.question.innerHTML = show
       ? `${label}${q.prompt}`
@@ -552,6 +613,7 @@
     if (carry && !el.typed.value) el.typed.value = carry + ' ';
     if (!sess.typedStart) sess.typedStart = Date.now() - sess.speakMs;
     if (!['asking', 'evaluating', 'reviewed'].includes(sess.state)) setState('typing');
+    showTab('feedback');
     el.typed.focus();
   }
 
@@ -623,10 +685,12 @@
     const token = ++sess.token;
     stopSpeaking();
     setState('evaluating');
+    showTab('feedback');
     el.feedback.innerHTML = `<div class="fb-loading"><div class="spinner"></div>Scoring your answer…</div>`;
     const res = await FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.topic });
     if (!sess || token !== sess.token) return;
     sess.results[sess.i] = { q, res, text, durationSec };
+    renderQList();
     renderResult(q, res);
     setState('reviewed');
     setOrb('idle');
@@ -730,6 +794,7 @@
     S.push('sessions', { date: Date.now(), track: queued ? null : cfg.topic, n: done.length, score: +overall.toFixed(1) });
     const label = sess.label;
     const ids = sess.questions.map((q) => q.id);
+    const answered = sess.questions.map((q, i) => ({ q, r: sess.results[i] }));
     queued = null;
 
     el.summary.hidden = false;
@@ -743,6 +808,10 @@
           <button class="btn btn--primary" id="sumNew">${icon('mic')} New session</button>
         </div>
       </div>
+      <section class="ai-sum" id="sumAI">
+        <h3>${icon('sparkles')} AI summary of your interview</h3>
+        <p class="ai-sum__text is-loading"><span class="sweep-shimmer">Writing your summary…</span></p>
+      </section>
       <div class="sum-rubric">${[['content', 'Content'], ['structure', 'Structure'], ['delivery', 'Delivery'], ['concision', 'Concision']].map(([k, l]) =>
         `<div class="metric"><b>${avg(k)}</b><span>${l}</span></div>`).join('')}</div>
       <ul class="sum-rows">${sess.questions.map((q, i) => {
@@ -754,9 +823,23 @@
           ${r ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : '<span class="score-badge">—</span>'}</li>`;
       }).join('')}</ul>
     </div>`;
+    writeSummary(answered, overall);
     $('#sumNew').addEventListener('click', () => { el.summary.hidden = true; el.setup.hidden = false; sess = null; renderSetup(); });
     $('#sumRetry').addEventListener('click', () => { start(ids.map((id) => qById[id]), label); });
     sess = null;
+  }
+
+  async function writeSummary(answered, overall) {
+    const box = $('#sumAI .ai-sum__text');
+    let text = '';
+    if (AI.has()) {
+      try { text = await FE.summarize(answered); } catch (e) { console.warn('Summary failed, writing one on-device.', e); }
+    }
+    if (!text) text = FE.summarizeLocal(answered, overall);
+    if (!box.isConnected) return;
+    box.classList.remove('is-loading');
+    box.innerHTML = `<span class="sweep">${esc(text)}</span>`;
+    renderMath(box);
   }
 
   // ---------- controls ----------

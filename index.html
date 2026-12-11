@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=11" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=17" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=13" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=18" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -56,6 +56,7 @@
       <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></symbol>
       <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.5 12.8 12.8 0 0 0 2.8.7 2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.2 4.2 2 2 0 0 1 5.2 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9.1 9.9"/><path d="M22 2 2 22"/></symbol>
       <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
       <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
@@ -339,53 +340,66 @@
           </aside>
         </div>
 
-        <!-- Live session -->
+        <!-- Live session: a call with the AI interviewer, the question below it, and a side panel -->
         <div class="iv-session" id="ivSession" hidden>
-          <div class="card iv-stage">
-            <div class="iv-stage__bar">
-              <div class="iv-stage__meta">
-                <span class="tag" id="ivTrackTag"></span>
-                <span class="iv-progress" id="ivProgress"></span>
+          <div class="iv-main">
+            <section class="call" id="ivCall" data-state="idle" aria-label="Interview call">
+              <div class="call__top">
+                <span class="call__chip"><span class="call__rec"></span><span id="ivTimer">0:00</span></span>
+                <span class="call__chip" id="ivTrackTag"></span>
+                <span class="call__chip" id="ivProgress"></span>
               </div>
-              <div class="iv-stage__right">
-                <span class="iv-timer" id="ivTimer">0:00</span>
-                <button class="btn btn--subtle btn--sm" id="ivEnd">End session</button>
+              <div class="call__center">
+                <div class="call__orb">
+                  <div class="call__ripple" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
+                  <div class="siri siri--call" id="ivOrb" aria-hidden="true">
+                    <div class="siri__bloom"></div>
+                    <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+                  </div>
+                </div>
+                <span class="call__name">AI interviewer</span>
+                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
               </div>
-            </div>
+              <div class="call__self" aria-label="You">
+                <span class="call__avatar" id="ivSelfAvatar">You</span>
+                <span class="call__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="call__selfname">You</span>
+              </div>
+              <div class="call__controls">
+                <button class="call__btn" id="ivPlay" title="Read the question aloud" aria-label="Read the question aloud"><svg class="i"><use href="#i-volume"/></svg><span hidden>Read aloud</span></button>
+                <button class="call__btn call__btn--mic" id="ivMic" title="Answer out loud" aria-label="Answer out loud"><svg class="i i--mic"><use href="#i-mic"/></svg><svg class="i i--stop"><use href="#i-stop"/></svg></button>
+                <button class="call__btn" id="ivType" title="Type your answer" aria-label="Type your answer"><svg class="i"><use href="#i-keyboard"/></svg><span hidden>Type</span></button>
+                <button class="call__btn call__btn--end" id="ivEnd" title="End the interview" aria-label="End the interview"><svg class="i"><use href="#i-phone-off"/></svg></button>
+              </div>
+            </section>
 
-            <div class="iv-head">
-              <div class="siri" id="ivOrb" aria-hidden="true">
-                <div class="siri__bloom"></div>
-                <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+            <section class="card iv-qcard">
+              <div class="iv-qcard__head">
+                <h2 class="iv-qcard__title" id="ivQNum">Question 1</h2>
+                <div class="iv-qcard__meta" id="ivQMeta"></div>
               </div>
-              <div class="iv-head__text">
-                <span class="iv-head__who">Interviewer</span>
-                <div class="iv-status" id="ivStatus">Getting ready…</div>
+              <div class="iv-question" id="ivQuestion"></div>
+              <div class="star" id="ivStar" hidden></div>
+              <div class="iv-transcript" id="ivTranscriptWrap">
+                <div class="iv-transcript__head">
+                  <span>Your answer</span>
+                  <button class="btn btn--primary btn--sm" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
+                </div>
+                <div class="iv-transcript__body" id="ivTranscript"><span class="muted">Tap the mic and your words will appear here…</span></div>
+                <textarea class="iv-typed" id="ivTyped" rows="5" placeholder="Type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$ or $$\int_0^T \sigma\,dW_t$$" hidden></textarea>
+                <div class="iv-preview" id="ivPreview" hidden></div>
               </div>
-              <button class="btn btn--ghost btn--sm" id="ivPlay"><svg class="i"><use href="#i-volume"/></svg> <span>Read aloud</span></button>
-            </div>
-
-            <div class="iv-question" id="ivQuestion"></div>
-            <div class="star" id="ivStar" hidden></div>
-
-            <div class="iv-controls">
-              <button class="ctrl ctrl--mic" id="ivMic" title="Start answering"><svg class="i i--mic"><use href="#i-mic"/></svg><svg class="i i--stop"><use href="#i-stop"/></svg></button>
-              <button class="ctrl" id="ivType" title="Type instead"><svg class="i"><use href="#i-keyboard"/></svg><span>Type</span></button>
-            </div>
-
-            <div class="iv-transcript" id="ivTranscriptWrap">
-              <div class="iv-transcript__head">
-                <span>Your answer</span>
-                <button class="btn btn--primary btn--sm" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
-              </div>
-              <div class="iv-transcript__body" id="ivTranscript"><span class="muted">Your words will appear here as you speak…</span></div>
-              <textarea class="iv-typed" id="ivTyped" rows="5" placeholder="Type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$ or $$\int_0^T \sigma\,dW_t$$" hidden></textarea>
-              <div class="iv-preview" id="ivPreview" hidden></div>
-            </div>
+            </section>
           </div>
 
-          <aside class="card iv-feedback" id="ivFeedback">
-            <!-- populated by interview.js -->
+          <aside class="card iv-side">
+            <div class="tabs" role="tablist" id="ivTabs">
+              <span class="tabs__ind" aria-hidden="true"></span>
+              <button class="tabs__tab" role="tab" data-tab="questions" aria-selected="true">Questions <span class="tabs__count" id="ivQCount"></span></button>
+              <button class="tabs__tab" role="tab" data-tab="feedback" aria-selected="false">Feedback</button>
+            </div>
+            <div class="iv-side__panel" data-panel="questions" role="tabpanel"><ol class="qlist" id="ivQList"></ol></div>
+            <div class="iv-side__panel iv-feedback" data-panel="feedback" role="tabpanel" id="ivFeedback" hidden></div>
           </aside>
         </div>
 
@@ -550,11 +564,11 @@
   <script defer src="assets/js/config.js?v=9"></script>
   <script defer src="assets/js/data.js?v=7"></script>
   <script defer src="assets/js/store.js?v=6"></script>
-  <script defer src="assets/js/feedback.js?v=8"></script>
+  <script defer src="assets/js/feedback.js?v=9"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
   <script defer src="assets/js/app.js?v=11"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=13"></script>
+  <script defer src="assets/js/interview.js?v=14"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>
