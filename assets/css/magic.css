@@ -6,16 +6,12 @@
    Theme Toggler, Pulsating mic.
    ========================================================= */
 
-/* ---------- Home hero: copy + one real photo ---------- */
-.home-hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center;
-  padding-top: 64px; padding-bottom: 24px;
-}
-.home-hero__title { font-size: clamp(40px, 5.2vw, 66px); line-height: 1.04; letter-spacing: -0.04em; }
-.home-hero__copy .lede { margin-top: 18px; font-size: 18px; color: var(--ink-2); }
-.home-hero__copy .hero__ctas { justify-content: flex-start; margin-top: 28px; }
-.home-hero__photo { margin: 0; aspect-ratio: 5 / 4; border-radius: var(--r-xl); overflow: hidden; background: var(--surface-2); }
-.home-hero__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* ---------- Home hero: centred copy, company marquee right below ---------- */
+.home-hero { padding-top: 88px; padding-bottom: 8px; text-align: center; }
+.home-hero__copy { max-width: 860px; margin: 0 auto; }
+.home-hero__title { font-size: clamp(44px, 7vw, 84px); line-height: 1; letter-spacing: -0.045em; }
+.home-hero__copy .lede { margin: 22px auto 0; font-size: 19px; color: var(--ink-2); }
+.home-hero__copy .hero__ctas { justify-content: center; margin-top: 30px; }
 
 /* ---------- Word Rotate (no clipping, one solid accent) ---------- */
 .mu-rotate { display: inline-block; color: var(--accent); }
@@ -79,10 +75,10 @@
 .mu-spot:hover::after { opacity: 1; }
 
 /* ---------- Marquee (employer logos, no cards) ---------- */
-.mu-marquee-wrap { padding-top: 40px; }
+.mu-marquee-wrap { padding-top: 56px; padding-bottom: 8px; }
 .mu-marquee-wrap__label { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 18px; }
 .mu-marquee {
-  --gap: 44px; --duration: 45s;
+  --gap: 14px; --duration: 40s;
   display: flex; gap: var(--gap); overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
           mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
@@ -90,9 +86,13 @@
 .mu-marquee__track { display: flex; align-items: center; gap: var(--gap); flex-shrink: 0; min-width: 100%; justify-content: space-around; animation: mu-marquee var(--duration) linear infinite; }
 .mu-marquee:hover .mu-marquee__track { animation-play-state: paused; }
 @keyframes mu-marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
-.mu-logo { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 14px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
-.mu-logo img { width: 30px; height: 30px; border-radius: 7px; object-fit: contain; background: #fff; filter: grayscale(1); opacity: .85; transition: filter .25s, opacity .25s; }
-.mu-logo:hover img { filter: none; opacity: 1; }
+.mu-logo {
+  display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
+  height: 48px; padding: 0 16px 0 8px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  font-size: 13.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+}
+.mu-logo img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 
 /* ---------- Home: one-line call to action (no band, no card) ---------- */
 .home-cta {
@@ -166,8 +166,7 @@
 .brand__mark { border-radius: 0; }
 
 @media (max-width: 900px) {
-  .home-hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
-  .home-hero__photo { aspect-ratio: 16 / 9; }
+  .home-hero { padding-top: 48px; }
   .bento { grid-template-columns: 1fr; grid-template-rows: 280px 220px 220px; }
   .bento-card--tall { grid-row: auto; }
   .bento-card__body { transform: none; }

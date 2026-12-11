@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="assets/css/styles.css?v=6" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=3" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=4" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -131,10 +131,13 @@
             <a class="btn btn--ghost btn--lg mu-hover-btn" href="#/questions">Browse questions <svg class="i"><use href="#i-arrow-right"/></svg></a>
           </div>
         </div>
-        <figure class="home-hero__photo">
-          <img src="https://images.unsplash.com/photo-1543962226-818f4301073f?auto=format&fit=crop&q=80&w=1400" alt="Toronto skyline at dusk" fetchpriority="high" />
-        </figure>
       </div>
+
+      <div class="container mu-marquee-wrap">
+        <p class="mu-marquee-wrap__label">Questions reported from interviews at</p>
+        <div class="mu-marquee" id="muMarquee"></div>
+      </div>
+
 
       <div class="container section section--tight">
         <div class="bento">
@@ -163,11 +166,6 @@
             </div>
           </a>
         </div>
-      </div>
-
-      <div class="container mu-marquee-wrap">
-        <p class="mu-marquee-wrap__label">Questions reported from interviews at</p>
-        <div class="mu-marquee" id="muMarquee"></div>
       </div>
 
       <div class="container section">
