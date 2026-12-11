@@ -313,3 +313,17 @@
 .dd__tick { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
 .dd__menu li[aria-selected="true"] .dd__tick { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .dd__menu { animation: none; } .dd__chev { transition: none; } }
+
+/* ---------- MMF logo (official UofT MMF signature, transparent PNG) ---------- */
+.mmf-logo { display: inline-block; line-height: 0; }
+.mmf-logo img { display: block; width: auto; max-width: 100%; }
+.mmf-logo--hero { margin-bottom: 36px; }
+.mmf-logo--hero img { height: 52px; }
+.mmf-logo--footer { flex-basis: 100%; }
+.mmf-logo--footer img { opacity: .9; }
+.mmf-logo--footer img { height: 34px; }
+:root[data-theme="dark"] .mmf-logo img { filter: brightness(0) invert(1); }
+@media (max-width: 640px) {
+  .mmf-logo--hero img { height: 36px; }
+  .mmf-logo--hero { margin-bottom: 24px; }
+}
