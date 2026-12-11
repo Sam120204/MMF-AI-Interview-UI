@@ -579,16 +579,22 @@
     b.innerHTML = u ? `<span class="avatar">${esc(initials(u.name))}</span>` : icon('user');
   }
   let authMode = 'signin';
+  const AUTH = {
+    signin: { title: 'Welcome back.', lede: 'Sign in to see your solved questions, saved questions and mock interview scores.',
+      submit: 'Sign in', sw: 'New to Superday? <a href="#/login/create">Create an account</a>' },
+    signup: { title: 'Create your account.', lede: 'Track what you have solved, save questions for later and keep your mock interview scores.',
+      submit: 'Create account', sw: 'Already have an account? <a href="#/login">Sign in</a>' },
+  };
   function setAuthMode(m) {
-    authMode = m;
-    $$('[data-auth]').forEach((b) => { const on = b.dataset.auth === m; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+    authMode = m; const t = AUTH[m];
     $$('#authForm [data-only="signup"]').forEach((el) => { el.hidden = m !== 'signup'; });
-    $('#authTitle').textContent = m === 'signup' ? 'Create your account.' : 'Sign in.';
-    $('#authSubmit').textContent = m === 'signup' ? 'Create account' : 'Sign in';
+    $('#authTitle').textContent = t.title;
+    $('#authLede').textContent = t.lede;
+    $('#authSubmit').textContent = t.submit;
+    $('#authSwitch').innerHTML = t.sw;
     $('#authError').hidden = true;
   }
   function initAuth() {
-    $$('[data-auth]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
     $('#authForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -597,7 +603,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Enter a valid email address.');
       const known = S.state.accounts || {};
       let u = known[email];
-      if (authMode === 'signin' && !u) return fail('No account with that email on this device. Create one instead.');
+      if (authMode === 'signin' && !u) return fail('We could not find an account with that email. Create one instead.');
       if (authMode === 'signup') {
         const name = String(f.get('name') || '').trim();
         if (!name) return fail('Enter your name.');
@@ -632,7 +638,7 @@
       ? sessions.slice(0, 6).map((x) => `<li><span>${esc(x.track ? (topicById[x.track]?.name || 'Mock interview') : 'All topics')}</span><span class="muted small">${x.n} question${x.n === 1 ? '' : 's'} · ${new Date(x.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · <b>${(+x.score).toFixed(1)}</b>/10</span></li>`).join('')
       : '<li class="acc-empty">No mock interviews yet. <a href="#/interview">Start one</a>.</li>';
   }
-  viewHandlers.login = { enter() { if (user()) { location.replace('#/account'); return; } setAuthMode(authMode); } };
+  viewHandlers.login = { enter(sub) { if (user()) { location.replace('#/account'); return; } setAuthMode(sub === 'create' ? 'signup' : 'signin'); } };
   viewHandlers.account = { enter() { if (!user()) { location.replace('#/login'); return; } renderAccount(); } };
   document.addEventListener('mmf:store', () => { renderAccountBtn(); if (currentPage === 'account') renderAccount(); });
 

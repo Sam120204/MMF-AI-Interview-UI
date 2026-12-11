@@ -240,7 +240,10 @@
 .auth__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .auth__form-wrap { max-width: 420px; }
 .auth__title { font-size: clamp(36px, 4vw, 52px); }
-.auth__seg { margin: 28px 0 22px; display: inline-flex; }
+.auth__lede { margin-bottom: 28px; }
+.auth__switch { font-size: 14px; color: var(--ink-3); text-align: center; margin-top: 4px; }
+.auth__switch a { color: var(--accent); font-weight: 600; }
+.auth__switch a:hover { text-decoration: underline; }
 .auth__form { display: flex; flex-direction: column; gap: 16px; }
 .auth__form [hidden] { display: none; }
 .auth__submit { width: 100%; justify-content: center; margin-top: 4px; }
@@ -273,3 +276,40 @@
   .acc-stat + .acc-stat { padding-left: 16px; }
   .account-head { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Dropdowns (assets/js/dropdown.js) ---------- */
+.dd { position: relative; width: 100%; }
+.dd--compact { width: auto; }
+.dd__native { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; }
+.dd__btn {
+  width: 100%; height: 40px; padding: 0 12px 0 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.dd--compact .dd__btn { height: 38px; font-weight: 500; }
+.dd__btn:hover { border-color: var(--ink-3); }
+.dd__btn:focus-visible, .dd.is-open .dd__btn { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.dd__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd__chev { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.dd.is-open .dd__chev { transform: rotate(180deg); }
+.dd__menu {
+  position: fixed; z-index: 90;
+  max-height: 300px; overflow-y: auto; list-style: none; margin: 0; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(11, 19, 36, .14), 0 2px 6px rgba(11, 19, 36, .06);
+  scrollbar-width: thin; animation: dd-in .14s ease-out;
+}
+.dd__menu { width: max-content; max-width: min(420px, calc(100vw - 16px)); }
+.bank__filters { overflow-x: hidden; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
+.dd__menu li {
+  display: flex; align-items: center; gap: 8px; padding: 9px 12px 9px 8px; border-radius: 8px;
+  font-size: 14px; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+}
+.dd__menu li.is-active { background: var(--surface-2); color: var(--ink); }
+.dd__menu li[aria-selected="true"] { color: var(--accent); font-weight: 600; }
+.dd__tick { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.dd__menu li[aria-selected="true"] .dd__tick { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .dd__menu { animation: none; } .dd__chev { transition: none; } }

@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="assets/css/styles.css?v=7" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=8" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=10" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -100,7 +100,7 @@
       <nav class="nav__links" id="navLinks" aria-label="Primary">
         <span class="nav__pill" aria-hidden="true"></span>
         <a href="#/interview" data-route="interview">Mock interview</a>
-        <a href="#/questions" data-route="questions">Questions</a>
+        <a href="#/questions" data-route="questions">Interview questions</a>
         <a href="#/brainteasers" data-route="brainteasers">Brain teasers</a>
       </nav>
 
@@ -378,11 +378,7 @@
         </div>
         <div class="auth__form-wrap">
           <h1 class="display auth__title" id="authTitle">Sign in.</h1>
-          <p class="lede" id="authLede">Keep your solved questions, saved questions, notes and mock interview scores in one place.</p>
-          <div class="segmented segmented--lg auth__seg" role="tablist" aria-label="Sign in or create an account">
-            <button class="is-active" data-auth="signin" role="tab" aria-selected="true">Sign in</button>
-            <button data-auth="signup" role="tab" aria-selected="false">Create account</button>
-          </div>
+          <p class="lede auth__lede" id="authLede"></p>
           <form class="auth__form" id="authForm" novalidate>
             <label class="field" data-only="signup">
               <span class="field__label">Name</span>
@@ -400,7 +396,7 @@
             </label>
             <p class="auth__error" id="authError" hidden></p>
             <button class="btn btn--primary btn--lg auth__submit" type="submit" id="authSubmit">Sign in</button>
-            <p class="muted small">For now your account lives in this browser only. Nothing is sent to a server.</p>
+            <p class="auth__switch" id="authSwitch"></p>
           </form>
         </div>
       </div>
@@ -483,7 +479,7 @@
       <a class="brand" href="#/home" aria-label="Superday home"><svg class="brand__mark" aria-hidden="true"><use href="#logo"/></svg><span class="brand__text">Superday</span></a>
       <nav class="footer__links" aria-label="Footer">
         <a href="#/interview">Mock interview</a>
-        <a href="#/questions">Questions</a>
+        <a href="#/questions">Interview questions</a>
         <a href="#/brainteasers">Brain teasers</a>
         <a href="#/contribute">Add a question</a>
       </nav>
@@ -520,9 +516,10 @@
   <script defer src="assets/js/store.js?v=6"></script>
   <script defer src="assets/js/feedback.js?v=6"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
-  <script defer src="assets/js/app.js?v=8"></script>
+  <script defer src="assets/js/app.js?v=9"></script>
   <script defer src="assets/js/interview.js?v=7"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
-  <script defer src="assets/js/magic.js?v=5"></script>
+  <script defer src="assets/js/dropdown.js?v=2"></script>
+  <script defer src="assets/js/magic.js?v=6"></script>
 </body>
 </html>
