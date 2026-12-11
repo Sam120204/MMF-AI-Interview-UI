@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=15" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=18" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=16" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=19" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -343,56 +343,52 @@
 
         <!-- Live session: a call with the AI interviewer, the question below it, and a side panel -->
         <div class="iv-session" id="ivSession" hidden>
-          <div class="iv-main">
-            <section class="call" id="ivCall" data-state="idle" aria-label="Interview call">
+          <section class="call" id="ivCall" data-state="idle" aria-label="Mock interview">
+            <!-- Question list, built into the left of the interview -->
+            <aside class="call__rail">
+              <div class="call__railhead"><span>Questions</span><span class="call__count" id="ivQCount"></span></div>
+              <ol class="qlist" id="ivQList"></ol>
+              <div class="call__railfoot">
+                <span class="call__meta"><span class="call__rec"></span><span id="ivTimer">0:00</span></span>
+                <span class="call__meta" id="ivTrackTag"></span>
+              </div>
+            </aside>
+
+            <div class="call__stage">
               <div class="call__top">
-                <span class="call__chip"><span class="call__rec"></span><span id="ivTimer">0:00</span></span>
-                <span class="call__chip" id="ivTrackTag"></span>
-                <span class="call__chip" id="ivProgress"></span>
-              </div>
-
-              <!-- The interviewer, in the corner tile -->
-              <div class="call__ai">
-                <div class="siri siri--call" id="ivOrb" aria-hidden="true">
-                  <div class="siri__bloom"></div>
-                  <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+                <p class="call__eyebrow"><span id="ivProgress">Question 1 of 3</span><span id="ivQMeta"></span></p>
+                <div class="call__ai">
+                  <div class="siri siri--call" id="ivOrb" aria-hidden="true">
+                    <div class="siri__bloom"></div>
+                    <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+                  </div>
+                  <span class="call__ainame">AI interviewer</span>
                 </div>
-                <span class="call__ainame">AI interviewer</span>
               </div>
 
-              <!-- The big screen: the question -->
               <div class="call__screen">
-                <p class="call__eyebrow"><span id="ivQNum">Question 1</span><span id="ivQMeta"></span></p>
+                <span id="ivQNum" hidden></span>
                 <div class="call__question" id="ivQuestion"></div>
-                <div class="star star--call" id="ivStar" hidden></div>
+                <div class="star" id="ivStar" hidden></div>
               </div>
 
-              <!-- Live captions of your answer, and the controls -->
               <div class="call__bottom">
-                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
                 <div class="call__captions" id="ivTranscriptWrap">
                   <div class="call__caption" id="ivTranscript"></div>
                   <textarea class="call__typed" id="ivTyped" rows="3" placeholder="Voice isn't available, so type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$." hidden></textarea>
                   <div class="iv-preview" id="ivPreview" hidden></div>
                 </div>
+                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
                 <div class="call__controls">
-                  <button class="call__btn call__btn--mic" id="ivMic" title="Unmute and answer" aria-label="Unmute and answer"><svg class="i i--mic"><use href="#i-mic-off"/></svg><svg class="i i--stop"><use href="#i-mic"/></svg></button>
-                  <button class="call__submit" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
-                  <button class="call__btn call__btn--end" id="ivEnd" title="Leave the interview" aria-label="Leave the interview"><svg class="i"><use href="#i-phone-off"/></svg></button>
+                  <button class="call__mic" id="ivMic" title="Unmute and answer"><svg class="i i--mic"><use href="#i-mic-off"/></svg><svg class="i i--stop"><use href="#i-mic"/></svg><span id="ivMicLabel">Unmute</span></button>
+                  <button class="btn btn--primary call__submit" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
+                  <span class="call__spacer"></span>
+                  <button class="btn btn--ghost btn--sm call__skip" id="ivSkip"><svg class="i"><use href="#i-skip"/></svg> Skip</button>
+                  <button class="call__end" id="ivEnd"><svg class="i"><use href="#i-logout"/></svg>End interview</button>
                 </div>
               </div>
-            </section>
-          </div>
-
-          <aside class="card iv-side">
-            <div class="tabs" role="tablist" id="ivTabs">
-              <span class="tabs__ind" aria-hidden="true"></span>
-              <button class="tabs__tab" role="tab" data-tab="questions" aria-selected="true">Questions <span class="tabs__count" id="ivQCount"></span></button>
-              <button class="tabs__tab" role="tab" data-tab="feedback" aria-selected="false">Feedback</button>
             </div>
-            <div class="iv-side__panel" data-panel="questions" role="tabpanel"><ol class="qlist" id="ivQList"></ol></div>
-            <div class="iv-side__panel iv-feedback" data-panel="feedback" role="tabpanel" id="ivFeedback" hidden></div>
-          </aside>
+          </section>
         </div>
 
         <!-- Summary -->
@@ -560,7 +556,7 @@
   <script defer src="assets/js/bank.js?v=2"></script>
   <script defer src="assets/js/app.js?v=11"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=16"></script>
+  <script defer src="assets/js/interview.js?v=17"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>

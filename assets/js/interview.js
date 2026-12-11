@@ -26,7 +26,7 @@
     setup: $('#ivSetup'), session: $('#ivSession'), summary: $('#ivSummary'),
     status: $('#ivStatus'), question: $('#ivQuestion'), mic: $('#ivMic'),
     star: $('#ivStar'), preview: $('#ivPreview'),
-    call: $('#ivCall'), qlist: $('#ivQList'), qcount: $('#ivQCount'), qnum: $('#ivQNum'), qmeta: $('#ivQMeta'), tabs: $('#ivTabs'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
+    call: $('#ivCall'), qlist: $('#ivQList'), qcount: $('#ivQCount'), qnum: $('#ivQNum'), qmeta: $('#ivQMeta'), micLabel: $('#ivMicLabel'), submit: $('#ivSubmit'), transcript: $('#ivTranscript'), typed: $('#ivTyped'),
     feedback: $('#ivFeedback'), timer: $('#ivTimer'), progress: $('#ivProgress'), trackTag: $('#ivTrackTag'),
   };
 
@@ -305,7 +305,6 @@
       }
       sess.interim = interim;
       renderTranscript();
-      updateLive();
     };
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
@@ -320,7 +319,6 @@
     startMeter();
     setOrb('listening');
     setState('listening');
-    showTab('feedback');
   }
 
   function stopListening() {
@@ -356,7 +354,7 @@
   // =====================================================
   function start(questions, label) {
     sess = {
-      questions, label, i: 0, results: [], startedAt: Date.now(), token: 0,
+      questions, label, i: 0, results: [], pending: [], startedAt: Date.now(), token: 0,
       finalText: '', interim: '', typed: !SR, listening: false, speakMs: 0, listenStart: 0, typedStart: 0, rec: null,
     };
     el.setup.hidden = true;
@@ -367,7 +365,6 @@
     sess.tick = setInterval(() => {
       if (!sess) return;
       el.timer.textContent = fmt((Date.now() - sess.startedAt) / 1000);
-      if (sess.state === 'listening' || (sess.typed && sess.state !== 'reviewed' && sess.state !== 'evaluating')) updateLive();
     }, 500);
     startOrb();
     window.scrollTo({ top: el.session.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
@@ -386,8 +383,6 @@
     renderProgress();
     renderQuestion(q);
     renderStar(q);
-    showTab('questions');
-    renderLivePanel(q);
     renderTranscript();
     renderPreview();
     setTyping(sess.typed);
@@ -429,8 +424,6 @@
       listening: '<span class="rec"></span> Listening… mute when you\'re done',
       paused: 'Muted. Unmute to keep going, or submit your answer.',
       typing: `${icon('keyboard')} Type your answer, then submit.`,
-      evaluating: 'Evaluating your answer…',
-      reviewed: `${icon('check')} Scored. Your feedback is on the right.`,
     }[s];
     if (el.status.dataset.s !== s) {
       el.status.dataset.s = s;
@@ -438,13 +431,11 @@
     }
     el.mic.classList.toggle('is-recording', s === 'listening');
     el.mic.disabled = s === 'evaluating' || s === 'reviewed' || !SR;
-    const micLabel = s === 'listening' ? 'Mute' : 'Unmute and answer';
-    el.mic.title = micLabel; el.mic.setAttribute('aria-label', micLabel);
+    el.micLabel.textContent = s === 'listening' ? 'Mute' : 'Unmute';
+    el.mic.title = s === 'listening' ? 'Mute when you\'re done' : 'Unmute and answer';
     el.typed.disabled = s === 'evaluating' || s === 'reviewed';
     el.submit.disabled = !(['listening', 'paused', 'typing', 'ready'].includes(s) && answerText().length > 0);
     if (s === 'evaluating') setOrb('thinking');
-    const lv = $('#lvState');
-    if (lv) lv.textContent = { asking: 'Listen to the question', listening: 'Tracking live', paused: 'Paused', typing: 'Tracking live', ready: 'Waiting for your answer' }[s] || '';
   }
 
   function renderProgress() {
@@ -469,7 +460,7 @@
         <div class="qlist__top">
           <span class="qlist__n">${String(i + 1).padStart(2, '0')}</span>
           ${q.isFollowUp ? '<span class="qlist__fu">Follow-up</span>' : ''}
-          ${r ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : ''}
+          ${r?.res ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : ''}
           <span class="qlist__box" role="img" aria-label="${aria[status]}">
             <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="3.5"/>${status === 'done' ? '<path class="qlist__draw" d="M3.5 7.5 6 10l4.5-5.5" pathLength="1"/>' : ''}</svg>
           </span>
@@ -481,27 +472,11 @@
     }).join('');
   }
 
-  // Side panel tabs (after SmoothUI's tabs: one indicator that slides to the active tab).
-  function showTab(name) {
-    $$('.tabs__tab', el.tabs).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-    $$('.iv-side__panel').forEach((p) => { p.hidden = p.dataset.panel !== name; });
-    moveTabIndicator();
-  }
-  function moveTabIndicator() {
-    const t = $('.tabs__tab[aria-selected="true"]', el.tabs);
-    const ind = $('.tabs__ind', el.tabs);
-    if (!t || !t.offsetWidth) return;
-    ind.style.width = `${t.offsetWidth}px`;
-    ind.style.transform = `translateX(${t.offsetLeft}px)`;
-  }
-  el.tabs.addEventListener('click', (e) => { const t = e.target.closest('.tabs__tab'); if (t) showTab(t.dataset.tab); });
-  window.addEventListener('resize', moveTabIndicator);
-
   function renderQuestion(q) {
     const show = $('#ivShowText').checked;
     const label = '';
     el.qnum.textContent = q.isFollowUp ? 'Follow-up' : `Question ${sess.i + 1}`;
-    el.qmeta.textContent = [topicName(q.topic), q.firm, q.round].filter(Boolean).map((x) => ` · ${x}`).join('');
+    el.qmeta.textContent = [q.isFollowUp ? 'Follow-up' : '', topicName(q.topic), q.firm, q.round].filter(Boolean).map((x) => ` · ${x}`).join('');
     el.question.classList.toggle('is-hidden-text', !show);
     el.question.innerHTML = show
       ? `${label}${q.prompt}`
@@ -549,32 +524,6 @@
     renderMath(el.preview);
   }
 
-  async function addFollowUp() {
-    const q = sess.questions[sess.i];
-    let prompt;
-    let spoken;
-    if (AI.has()) {
-      const btn = $('#ivFollow');
-      if (btn) { btn.disabled = true; btn.lastChild.textContent = ' Writing a follow-up…'; }
-      try {
-        const r = await FE.followUp({ question: q, transcript: sess.results[sess.i]?.text || '' });
-        if (r.prompt) { prompt = esc(r.prompt); spoken = r.spoken; }
-      } catch (e) {
-        console.warn('Follow-up generation failed.', e);
-      }
-      if (!sess) return;
-    }
-    if (!prompt && q.followUps?.length) prompt = q.followUps[Math.floor(Math.random() * q.followUps.length)];
-    if (!prompt) { toast('Could not write a follow-up. Try again.', 'error'); const b = $('#ivFollow'); if (b) { b.disabled = false; b.lastChild.textContent = ' Take a follow-up question'; } return; }
-    sess.questions.splice(sess.i + 1, 0, {
-      id: `${q.id}~fu`, parentId: q.id, isFollowUp: true,
-      title: `Follow-up: ${q.title}`, prompt, spoken: spoken || plain(prompt),
-      topic: q.topic, difficulty: q.difficulty, solution: q.solution, keyPoints: [], firm: q.firm, role: q.role,
-    });
-    sess.results.splice(sess.i + 1, 0, undefined);
-    next();
-  }
-
   function renderTranscript() {
     if (!sess) return;
     const fillerRe = new RegExp(`\\b(${FE.FILLERS.map((f) => f.replace(/ /g, '\\s+')).join('|')})\\b`, 'gi');
@@ -592,8 +541,6 @@
     el.typed.hidden = !on;
     el.transcript.hidden = on || !answerText();
     renderPreview();
-    const pace = $('#lvPaceWrap');
-    if (pace) pace.hidden = on;
   }
 
   async function switchToTyping() {
@@ -603,91 +550,26 @@
     if (carry && !el.typed.value) el.typed.value = carry + ' ';
     if (!sess.typedStart) sess.typedStart = Date.now() - sess.speakMs;
     if (!['asking', 'evaluating', 'reviewed'].includes(sess.state)) setState('typing');
-    showTab('feedback');
     el.typed.focus();
   }
 
-  // ---------- live panel ----------
-  function renderLivePanel(q) {
-    const target = FE.targetSeconds(q);
-    el.feedback.innerHTML = `
-      <div class="fb__head"><h4>${icon('sparkles')} Live feedback</h4><span class="muted small" id="lvState"></span></div>
-      <div class="fb__body">
-        <div class="metric-grid">
-          <div class="metric" id="lvTimeBox"><b id="lvTime">0:00</b><span>${sess.typed ? 'Time' : 'Talk time'}</span></div>
-          <div class="metric"><b id="lvWords">0</b><span>Words</span></div>
-        </div>
-        <div ${sess.typed ? 'hidden' : ''} id="lvPaceWrap">
-          <div class="fb__label"><span>Pace</span><span id="lvWpm">— wpm</span></div>
-          <div class="gauge"><div class="gauge__needle" id="lvNeedle" style="left:0%"></div></div>
-          <div class="gauge__scale"><span style="left:0">60</span><span style="left:37.5%">120</span><span style="left:68.75%">170</span><span style="left:100%">220</span></div>
-        </div>
-        <div>
-          <div class="fb__label"><span>Filler words</span><span id="lvFillerN">0</span></div>
-          <div class="filler-chips" id="lvFillers"><span class="none">None so far</span></div>
-        </div>
-        <div>
-          <div class="fb__label"><span>Length</span><span>target ≈ ${fmt(target)}</span></div>
-          <div class="talk-bar"><span id="lvTalk" style="width:0%"></span><i style="left:50%"></i></div>
-        </div>
-        <div>
-          <div class="fb__label"><span>You'll be graded on</span></div>
-          <ul class="rubric-hint">
-            <li>${icon('target')}<div><b>Content</b>Hitting the key points a strong answer covers</div></li>
-            <li>${icon('layers')}<div><b>Structure</b>Stating your approach, then working through the steps</div></li>
-            <li>${icon('volume')}<div><b>Delivery</b>Pace, filler words and confidence</div></li>
-            <li>${icon('clock')}<div><b>Concision</b>Complete without rambling</div></li>
-          </ul>
-        </div>
-      </div>
-      <div class="fb__foot"><button class="btn btn--subtle btn--sm" id="ivSkip">${icon('skip')} Skip question</button></div>`;
-    $('#ivSkip').addEventListener('click', skip);
-  }
-
-  function updateLive() {
-    if (!sess || !$('#lvTime')) return;
-    const q = sess.questions[sess.i];
-    const sec = answerSeconds();
-    const m = FE.liveMetrics(answerText(), sec);
-    const target = FE.targetSeconds(q);
-    $('#lvTime').textContent = fmt(sec);
-    $('#lvWords').textContent = m.words;
-    const box = $('#lvTimeBox');
-    box.classList.toggle('warn', sec > target * 1.3);
-    if (!sess.typed) {
-      $('#lvWpm').textContent = m.wpm ? `${m.wpm} wpm` : '— wpm';
-      $('#lvNeedle').style.left = `${Math.max(0, Math.min(100, ((m.wpm - 60) / 160) * 100))}%`;
-    }
-    $('#lvFillerN').textContent = m.fillerTotal;
-    const entries = Object.entries(m.fillers).sort((a, b) => b[1] - a[1]);
-    $('#lvFillers').innerHTML = entries.length ? entries.map(([w, n]) => `<span>"${esc(w)}" <b>${n}</b></span>`).join('') : '<span class="none">None so far</span>';
-    const bar = $('#lvTalk');
-    bar.style.width = `${Math.min(100, (sec / (target * 2)) * 100)}%`;
-    bar.style.background = sec > target * 1.3 ? 'var(--warn)' : '';
-  }
-
-  // ---------- submit / results ----------
+  // ---------- submit ----------
+  // Answers are graded in the background, so the interview moves straight on to the
+  // next question. All feedback waits for the end of the session.
   async function submit() {
     if (sess.listening) await stopListening();
-    const q = sess.questions[sess.i];
     const text = answerText();
+    if (!text) return;
+    const q = sess.questions[sess.i];
     const durationSec = answerSeconds();
-    const token = ++sess.token;
+    sess.token++;
     stopSpeaking();
-    setState('evaluating');
-    showTab('feedback');
-    el.feedback.innerHTML = `<div class="fb-loading"><div class="spinner"></div>Scoring your answer…</div>`;
-    const res = await FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.topic });
-    if (!sess || token !== sess.token) return;
-    sess.results[sess.i] = { q, res, text, durationSec };
-    renderQList();
-    renderResult(q, res);
-    setState('reviewed');
-    setOrb('idle');
-    if ($('#ivAutoRead').checked) {
-      setOrb('speaking');
-      speak(`Thanks. ${verdict(res.overall)}. I'd score that ${res.overall} out of 10.`).then(() => { if (sess && sess.state === 'reviewed') setOrb('idle'); });
-    }
+    const entry = { q, text, durationSec, res: null };
+    sess.results[sess.i] = entry;
+    const mine = sess;
+    sess.pending.push(FE.evaluate({ question: q, transcript: text, durationSec, typed: sess.typed, track: cfg.topic })
+      .then((res) => { entry.res = res; if (sess === mine) renderQList(); }));
+    next();
   }
 
   // AI-written HTML: keep simple formatting tags, drop everything else (attributes included).
@@ -704,45 +586,26 @@
     return walk(doc.body.firstChild);
   }
 
-  function renderResult(q, r) {
-    const last = sess.i === sess.questions.length - 1;
-    const canFollowUp = !q.isFollowUp && (q.followUps?.length || AI.has()) && sess.questions[sess.i + 1]?.parentId !== q.id;
+  // Full feedback for one answer, shown in the end-of-session report.
+  function resultHTML(q, r, typed) {
     const model = q.solution || cleanHTML(r.modelAnswer);
     const fmtScore = (v) => (v == null ? 'n/a' : v.toFixed(1));
     const labels = { content: 'Content', structure: 'Structure', delivery: 'Delivery', concision: 'Concision' };
-    el.feedback.innerHTML = `
-      <div class="fb__head"><h4>${icon('sparkles')} Feedback</h4><span class="muted small">${r.source === 'ai' ? 'Graded by OpenAI' : 'On-device grader'}</span></div>
+    return `
       <div class="fb__body">
-        <div class="fb-score">${ring(r.overall * 10, `${r.overall.toFixed(1)}`)}<div><h5>${verdict(r.overall)}</h5><p>${r.metrics.words} words · ${fmt(r.metrics.seconds)}${r.metrics.wpm && !sess.typed ? ` · ${r.metrics.wpm} wpm` : ''}</p></div></div>
+        <p class="muted small">${r.metrics.words} words · ${fmt(r.metrics.seconds)}${r.metrics.wpm && !typed ? ` · ${r.metrics.wpm} wpm` : ''} · ${r.source === 'ai' ? 'graded by OpenAI' : 'scored on your device'}</p>
+        <div class="sum-q__answer"><div class="fb__label"><span>Your answer</span></div><p>${esc(r.text || '')}</p></div>
         <div class="rubric">${Object.entries(r.scores).map(([k, v]) => `
-          <div class="rubric__row"><span>${labels[k]}${v == null ? ` <span class="muted small">(${q.isFollowUp ? 'not scored for follow-ups' : 'no key points for this question'})</span>` : ''}</span><b>${fmtScore(v)}</b><div class="rubric__bar"><span data-w="${(v || 0) * 10}"></span></div></div>`).join('')}</div>
+          <div class="rubric__row"><span>${labels[k]}${v == null ? ` <span class="muted small">(${q.isFollowUp ? 'not scored for follow-ups' : 'no key points for this question'})</span>` : ''}</span><b>${fmtScore(v)}</b><div class="rubric__bar"><span style="width:${(v || 0) * 10}%"></span></div></div>`).join('')}</div>
         ${r.star ? `<div><div class="fb__label"><span>STAR breakdown</span></div>
           <ul class="star-fb">${STAR_PARTS.map((p) => { const x = r.star[p.k]; return `<li><b class="star-fb__l ${scoreClass(x.score)}">${p.l}</b><div><span>${p.name} <em>${x.score.toFixed(1)}</em></span><p>${esc(x.note)}</p></div></li>`; }).join('')}</ul></div>` : ''}
         ${r.keyPoints?.length ? `<div><div class="fb__label"><span>Key points</span><span>${r.keyPoints.filter((k) => k.hit).length}/${r.keyPoints.length}</span></div>
           <ul class="kp-list">${r.keyPoints.map((k) => `<li class="${k.hit ? 'hit' : 'miss'}"><span class="kp-ic">${icon(k.hit ? 'check' : 'x')}</span>${esc(k.label)}</li>`).join('')}</ul></div>` : ''}
-        ${r.strengths?.length ? `<div><div class="fb__label"><span>What went well</span></div><ul class="fb-notes fb-notes--good">${r.strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-        ${r.improvements?.length ? `<div><div class="fb__label"><span>To improve</span></div><ul class="fb-notes fb-notes--imp">${r.improvements.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
-        ${model ? `<div class="reveal is-locked" id="ivModel">
-          <button class="reveal__head">${icon('eye')} Model answer <span class="reveal__hint">Click to reveal</span></button>
-          <div class="reveal__body model-answer">${model}</div>
-        </div>` : ''}
+        ${r.strengths?.length ? `<div><div class="fb__label"><span>What went well</span></div><ul class="fb-notes fb-notes--good">${r.strengths.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        ${r.improvements?.length ? `<div><div class="fb__label"><span>To improve</span></div><ul class="fb-notes fb-notes--imp">${r.improvements.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+        ${model ? `<div><div class="fb__label"><span>Model answer</span></div><div class="model-answer">${model}</div></div>` : ''}
         ${r.aiError ? `<p class="muted small">OpenAI couldn't grade this one (${esc(r.aiError)}), so it was scored on your device instead.</p>` : ''}
-      </div>
-      <div class="fb__foot" style="flex-wrap:wrap">
-        ${canFollowUp ? `<button class="btn btn--subtle btn--sm" id="ivFollow" style="flex-basis:100%">${icon('message')} Take a follow-up question</button>` : ''}
-        <button class="btn btn--ghost btn--sm" id="ivRetry">${icon('repeat')} Retry</button>
-        <button class="btn btn--primary btn--sm" id="ivNext">${last ? 'Finish session' : 'Next question'} ${icon('arrow-right')}</button>
       </div>`;
-    renderMath(el.feedback);
-    requestAnimationFrame(() => $$('.rubric__bar span', el.feedback).forEach((s) => { s.style.width = `${s.dataset.w}%`; }));
-    $('#ivModel .reveal__head')?.addEventListener('click', (e) => {
-      const box = e.currentTarget.parentElement;
-      const locked = box.classList.toggle('is-locked');
-      $('.reveal__hint', box).textContent = locked ? 'Click to reveal' : 'Click to hide';
-    });
-    $('#ivRetry').addEventListener('click', () => { sess.results[sess.i] = undefined; ask(); });
-    $('#ivNext').addEventListener('click', next);
-    $('#ivFollow')?.addEventListener('click', addFollowUp);
   }
 
   function next() {
@@ -755,9 +618,7 @@
   function skip() {
     stopSpeaking();
     sess.results[sess.i] = undefined;
-    if (sess.i >= sess.questions.length - 1) return finish();
-    sess.i++;
-    ask();
+    next();
   }
 
   async function teardown() {
@@ -771,11 +632,19 @@
   }
 
   async function finish() {
+    if (!sess || sess.finishing) return;
+    sess.finishing = true;
     await teardown();
-    const done = sess.results.filter(Boolean);
     el.session.hidden = true;
-    if (!done.length) { sess = null; el.setup.hidden = false; renderSetup(); return; }
+    if (!sess.results.some(Boolean)) { sess = null; el.setup.hidden = false; renderSetup(); return; }
 
+    // Wait for any answers still being graded.
+    el.summary.hidden = false;
+    el.summary.innerHTML = `<div class="card sum-wait"><div class="spinner"></div><p class="sweep-shimmer">Scoring your answers…</p></div>`;
+    window.scrollTo({ top: el.summary.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+    await Promise.all(sess.pending);
+
+    const done = sess.results.filter((r) => r && r.res);
     const avg = (k) => {
       const xs = done.map((r) => r.res.scores[k]).filter((v) => v != null);
       return xs.length ? (xs.reduce((a, v) => a + v, 0) / xs.length).toFixed(1) : '—';
@@ -783,19 +652,19 @@
     const overall = done.reduce((a, r) => a + r.res.overall, 0) / done.length;
     S.push('sessions', { date: Date.now(), track: queued ? null : cfg.topic, n: done.length, score: +overall.toFixed(1) });
     const label = sess.label;
+    const typed = sess.typed;
     const ids = sess.questions.map((q) => q.id);
     const answered = sess.questions.map((q, i) => ({ q, r: sess.results[i] }));
     queued = null;
 
-    el.summary.hidden = false;
     el.summary.innerHTML = `<div class="card">
       <div class="sum-head">
         ${ring(overall * 10, overall.toFixed(1))}
-        <div><p class="eyebrow" style="margin-bottom:6px">Session complete · ${esc(label)}</p><h2>${verdict(overall)}</h2>
+        <div><p class="eyebrow" style="margin-bottom:6px">Interview complete · ${esc(label)}</p><h2>${verdict(overall)}</h2>
         <p>${done.length} answered of ${sess.questions.length} · ${fmt((Date.now() - sess.startedAt) / 1000)} total</p></div>
         <div class="btns">
           <button class="btn btn--ghost" id="sumRetry">${icon('repeat')} Same questions</button>
-          <button class="btn btn--primary" id="sumNew">${icon('mic')} New session</button>
+          <button class="btn btn--primary" id="sumNew">${icon('mic')} New interview</button>
         </div>
       </div>
       <section class="ai-sum" id="sumAI">
@@ -804,15 +673,18 @@
       </section>
       <div class="sum-rubric">${[['content', 'Content'], ['structure', 'Structure'], ['delivery', 'Delivery'], ['concision', 'Concision']].map(([k, l]) =>
         `<div class="metric"><b>${avg(k)}</b><span>${l}</span></div>`).join('')}</div>
-      <ul class="sum-rows">${sess.questions.map((q, i) => {
-        const r = sess.results[i];
-        const note = r ? (r.res.improvements[0] || r.res.strengths[0] || '') : 'Skipped';
-        return `<li><span class="n">${String(i + 1).padStart(2, '0')}</span>
-          <span class="t">${esc(q.title)}<small>${esc(note)}</small></span>
-          <a class="link-arrow" href="#/questions/${q.parentId || q.id}">Review ${icon('arrow-right')}</a>
-          ${r ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : '<span class="score-badge">—</span>'}</li>`;
-      }).join('')}</ul>
+      <h3 class="sum-sub">Feedback on each answer</h3>
+      <div class="sum-qs">${answered.map(({ q, r }, i) => `
+        <details class="sum-q" ${i === 0 && r ? 'open' : ''} ${r ? '' : 'data-skipped'}>
+          <summary>
+            <span class="n">${String(i + 1).padStart(2, '0')}</span>
+            <span class="t">${esc(plain(q.prompt))}<small>${r ? esc(r.res.improvements[0] || r.res.strengths[0] || '') : 'Skipped'}</small></span>
+            ${r ? `<span class="score-badge ${scoreClass(r.res.overall)}">${r.res.overall.toFixed(1)}</span>` : '<span class="score-badge">—</span>'}
+          </summary>
+          ${r ? resultHTML(q, { ...r.res, text: r.text }, typed) : ''}
+        </details>`).join('')}</div>
     </div>`;
+    renderMath(el.summary);
     writeSummary(answered, overall);
     $('#sumNew').addEventListener('click', () => { el.summary.hidden = true; el.setup.hidden = false; sess = null; renderSetup(); });
     $('#sumRetry').addEventListener('click', () => { start(ids.map((id) => qById[id]), label); });
@@ -843,12 +715,12 @@
     if (!sess.typedStart) sess.typedStart = Date.now();
     if (sess.state === 'ready' || sess.state === 'paused') setState('typing');
     el.submit.disabled = answerText().length === 0;
-    updateLive();
     updateStar();
     renderPreview();
   });
   el.typed.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !el.submit.disabled) submit(); });
   el.submit.addEventListener('click', submit);
+  $('#ivSkip').addEventListener('click', () => sess && skip());
   $('#ivEnd').addEventListener('click', finish);
 
   // Leaving the page mid-session wraps it up so audio never keeps running.
