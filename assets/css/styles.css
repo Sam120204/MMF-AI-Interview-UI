@@ -2353,3 +2353,45 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .stepper input:focus { outline: none; background: var(--accent-soft); }
 .stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .qcount .segmented button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* =========================================================
+   TOPIC COLOURS
+   Each topic has one hue, used for its tag, its filter dot and its icon.
+   ========================================================= */
+[data-topic] { --t: var(--ink-3); }
+[data-topic="behavioral"]   { --t: #7C3AED; }
+[data-topic="markets"]      { --t: #0D9488; }
+[data-topic="finance"]      { --t: #2563EB; }
+[data-topic="investments"]  { --t: #C2410C; }
+[data-topic="quant"]        { --t: #DB2777; }
+[data-topic="coding"]       { --t: #15803D; }
+[data-topic="brainteasers"] { --t: #B45309; }
+:root[data-theme="dark"] [data-topic="behavioral"]   { --t: #A78BFA; }
+:root[data-theme="dark"] [data-topic="markets"]      { --t: #2DD4BF; }
+:root[data-theme="dark"] [data-topic="finance"]      { --t: #60A5FA; }
+:root[data-theme="dark"] [data-topic="investments"]  { --t: #FB923C; }
+:root[data-theme="dark"] [data-topic="quant"]        { --t: #F472B6; }
+:root[data-theme="dark"] [data-topic="coding"]       { --t: #4ADE80; }
+:root[data-theme="dark"] [data-topic="brainteasers"] { --t: #FBBF24; }
+
+.tag--topic { background: color-mix(in srgb, var(--t) 12%, transparent); color: var(--t); font-weight: 600; }
+.topic-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t); flex: none; margin-left: -2px; }
+.topic-opt[data-topic] .i { color: var(--t); }
+.topic-opt.is-active[data-topic] .i { color: var(--t); }
+
+/* Status filter: one row per status, with how many questions are in it */
+.radio-list { display: flex; flex-direction: column; gap: 0; }
+.radio-row {
+  display: flex; align-items: center; gap: 10px;
+  width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13.5px; color: var(--ink-2); text-align: left;
+  transition: background .12s, color .12s;
+}
+.radio-row .i { width: 15px; height: 15px; color: var(--ink-3); flex: none; }
+.radio-row:hover { background: var(--surface-2); color: var(--ink); }
+.radio-row.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.radio-row.is-active .i { color: var(--accent); }
+.radio-row__n { margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.radio-row.is-active .radio-row__n { color: var(--accent); }
+.radio-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

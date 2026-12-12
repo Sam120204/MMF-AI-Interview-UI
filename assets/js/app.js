@@ -200,7 +200,7 @@
   function buildFilters() {
     $('#fTopics').innerHTML = D.topics.filter((t) => t.id !== 'brainteasers').map((t) => {
       const n = BANK.filter((q) => q.topic === t.id).length;
-      return `<label class="check"><input type="checkbox" value="${t.id}"><span class="check__box">${icon('check')}</span>${t.name}<span class="check__count">${n}</span></label>`;
+      return `<label class="check" data-topic="${t.id}"><input type="checkbox" value="${t.id}"><span class="check__box">${icon('check')}</span><span class="topic-dot"></span>${t.name}<span class="check__count">${n}</span></label>`;
     }).join('');
     $('#fFirm').innerHTML = '<option value="">All firms</option>' + D.bankFirms.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
 
@@ -277,12 +277,26 @@
     return list.sort(sorters[bank.sort] || sorters.firm);
   }
 
+  const STATUS = [
+    { v: 'all', label: 'All questions', icon: 'layers', n: () => BANK.length },
+    { v: 'todo', label: 'To do', icon: 'clock', n: () => BANK.filter((q) => !S.has('solved', q.id)).length },
+    { v: 'solved', label: 'Solved', icon: 'check', n: () => BANK.filter((q) => S.has('solved', q.id)).length },
+    { v: 'saved', label: 'Saved', icon: 'bookmark', n: () => BANK.filter((q) => S.has('saved', q.id)).length },
+  ];
+  function renderStatus() {
+    $('#fStatus').innerHTML = STATUS.map((s) => {
+      const on = s.v === bank.status;
+      return `<button class="radio-row ${on ? 'is-active' : ''}" data-v="${s.v}" role="radio" aria-checked="${on}">
+        ${icon(s.icon)}<span>${s.label}</span><span class="radio-row__n">${s.n()}</span></button>`;
+    }).join('');
+  }
+
   function qCard(x) {
     const solved = S.has('solved', x.id);
     const saved = S.has('saved', x.id);
     return `<article class="qcard ${solved ? 'is-solved' : ''}" data-qid="${x.id}" tabindex="0">
       <div class="qcard__main">
-        <div class="qcard__meta"><span class="tag">${esc(topicById[x.topic].name)}</span>
+        <div class="qcard__meta"><span class="tag tag--topic" data-topic="${x.topic}">${esc(topicById[x.topic].name)}</span>
           <span>${esc(x.firm)}</span>${x.role ? `<span class="sep"></span><span>${esc(x.role)}</span>` : ''}${x.round ? `<span class="sep"></span><span>${esc(x.round)}</span>` : ''}</div>
         <h3 class="qcard__title">${esc(x.title)}</h3>
       </div>
@@ -299,7 +313,7 @@
     bank.filtered = filterQuestions();
     $$('#fTopics input').forEach((i) => { i.checked = bank.topics.has(i.value); });
     $('#fFirm').value = bank.firm;
-    $$('#fStatus button').forEach((b) => b.classList.toggle('is-active', b.dataset.v === bank.status));
+    renderStatus();
 
     const chips = [
       ...[...bank.topics].map((v) => [`topic:${v}`, topicById[v].name]),
@@ -334,7 +348,7 @@
     const isTeaser = x.kind === 'teaser';
     return `<article class="qd">
       <header class="qd__head">
-        <div class="qcard__meta">${pill(x.difficulty)}<span class="tag tag--accent">${esc(topicById[x.topic].name)}</span></div>
+        <div class="qcard__meta">${pill(x.difficulty)}<span class="tag tag--topic" data-topic="${x.topic}">${esc(topicById[x.topic].name)}</span></div>
         <h2 class="qd__title" id="modalTitle">${isTeaser ? esc(x.title) : 'Interview question'}</h2>
         ${x.firm ? `<div class="qcard__meta" style="margin-top:12px">${icon('building')}<span>${esc(x.firm)}</span>${x.role ? `<span class="sep"></span><span>${esc(x.role)}</span>` : ''}${x.round ? `<span class="sep"></span><span>${esc(x.round)}</span>` : ''}</div>` : ''}
       </header>
@@ -527,7 +541,7 @@
       const q = { id: 'preview', title: d.title, prompt: esc(d.prompt), hint: '', solution: esc(d.solution || '—').replace(/\n/g, '<br>'),
         difficulty: d.difficulty, topic: d.topic, tracks: [d.track], firms: [], round: d.round, year: d.year, asked: 1, contributor: d.cohort };
       return `<div class="qd"><header class="qd__head">
-        <div class="qcard__meta">${pill(q.difficulty)}<span class="tag tag--accent">${topicById[q.topic].name}</span></div>
+        <div class="qcard__meta">${pill(q.difficulty)}<span class="tag tag--topic" data-topic="${q.topic}">${topicById[q.topic].name}</span></div>
         <h2 class="qd__title" id="modalTitle">${esc(q.title)}</h2>
         <div class="qcard__meta" style="margin-top:12px">${icon('building')}<span>${esc(d.firm)}</span><span class="sep"></span><span>${esc(q.round)}</span><span class="sep"></span><span>${esc(q.year)}</span></div></header>
         <div class="qd__body"><div class="qd__prompt">${q.prompt}</div>

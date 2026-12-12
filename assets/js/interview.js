@@ -44,7 +44,7 @@
     const count = (id) => D.questions.filter((q) => id === 'all' || q.topic === id).length;
     $('#ivTracks').innerHTML = [{ id: 'all', name: 'Mixed' }, ...D.topics].map((t) => {
       const on = t.id === cfg.topic;
-      return `<button class="topic-opt ${on ? 'is-active' : ''}" data-t="${t.id}" role="radio" aria-checked="${on}">
+      return `<button class="topic-opt ${on ? 'is-active' : ''}" data-t="${t.id}" data-topic="${t.id}" role="radio" aria-checked="${on}">
         ${icon(TOPIC_ICON[t.id] || 'book')}<span class="topic-opt__name">${esc(t.name)}</span><span class="topic-opt__n">${count(t.id)} questions</span>
       </button>`;
     }).join('');
