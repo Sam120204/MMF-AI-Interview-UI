@@ -45,7 +45,7 @@
     $('#ivTracks').innerHTML = [{ id: 'all', name: 'Mixed' }, ...D.topics].map((t) => {
       const on = t.id === cfg.topic;
       return `<button class="topic-opt ${on ? 'is-active' : ''}" data-t="${t.id}" data-topic="${t.id}" role="radio" aria-checked="${on}">
-        ${icon(TOPIC_ICON[t.id] || 'book')}<span class="topic-opt__name">${esc(t.name)}</span><span class="topic-opt__n">${count(t.id)} questions</span>
+        ${icon(TOPIC_ICON[t.id] || 'book')}<span class="topic-opt__name">${esc(t.name)}</span><span class="topic-opt__n" title="${count(t.id)} questions">${count(t.id)}</span>
       </button>`;
     }).join('');
 
@@ -75,12 +75,6 @@
       $$(`${sel} button`).forEach((x) => x.classList.toggle('is-active', x === b));
       renderEstimate();
     });
-  }
-
-  function renderSettingsSummary() {
-    const voice = $('#ivVoice').selectedOptions[0]?.textContent || 'Alloy';
-    const parts = [`${voice} voice`, `${cfg.rate.toFixed(2).replace(/0$/, '')}× speed`, $('#ivAutoRead').checked ? 'reads questions aloud' : 'questions on screen'];
-    $('#ivSettingsSummary').textContent = parts.join(' · ');
   }
 
   const MAX_QUESTIONS = 20;
@@ -170,14 +164,7 @@
     lenInput.addEventListener('change', () => setLength(parseInt(lenInput.value, 10) || 1));
     lenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') setLength(parseInt(lenInput.value, 10) || 1); });
     setLength(cfg.length);
-    $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); renderSettingsSummary(); });
-    $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; renderSettingsSummary(); });
-    // Settings open in a pop-up, so the start card keeps its size.
-    const dlg = $('#ivSettings');
-    $('#ivSettingsOpen').addEventListener('click', () => dlg.showModal());
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('change', renderSettingsSummary);
-    renderSettingsSummary();
+    $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); });
     initKey();
     $('#ivStart').addEventListener('click', () => {
       const qs = pickQuestions();
@@ -434,8 +421,7 @@
     renderTranscript();
     renderPreview();
     setTyping(sess.typed);
-    if ($('#ivAutoRead').checked) return readAloud({ auto: true });
-    yourTurn();
+    readAloud({ auto: true });
   }
 
   function yourTurn() {
@@ -460,8 +446,7 @@
       : sess.i === sess.questions.length - 1 ? 'Last question. ' : 'Next question. ';
     await speak(intro + (q.spoken || plain(q.prompt)));
     if (!sess || token !== sess.token) return;
-    if (!sess.typed && $('#ivAutoMic').checked && SR) { setOrb('idle'); startListening(); }
-    else yourTurn();
+    yourTurn();
   }
 
   function setState(s) {
@@ -522,7 +507,7 @@
   }
 
   function renderQuestion(q) {
-    const show = $('#ivShowText').checked;
+    const show = true;
     const label = '';
     el.qnum.textContent = q.isFollowUp ? 'Follow-up' : `Question ${sess.i + 1}`;
     el.qmeta.textContent = [q.isFollowUp ? 'Follow-up' : '', topicName(q.topic), q.firm, q.round].filter(Boolean).map((x) => ` · ${x}`).join('');

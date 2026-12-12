@@ -20,7 +20,9 @@
 .home-hero__copy .hero__ctas { justify-content: center; margin-top: 30px; }
 
 /* ---------- Word Rotate (no clipping, one solid accent) ---------- */
-.mu-rotate { display: inline-block; color: var(--accent); }
+.mu-rotate { display: inline-block; color: var(--accent); text-align: center; white-space: nowrap; transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .mu-rotate { transition: none; } }
+.mu-rotate__probe { position: absolute; visibility: hidden; white-space: nowrap; }
 .mu-rotate__word { display: inline-block; transition: transform .45s var(--ease), opacity .35s, filter .45s; }
 .mu-rotate__word.is-out { transform: translateY(-40%); opacity: 0; filter: blur(6px); }
 .mu-rotate__word.is-pre { transform: translateY(40%); opacity: 0; filter: blur(6px); transition: none; }

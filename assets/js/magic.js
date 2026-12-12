@@ -13,12 +13,28 @@
     const words = el.dataset.words.split('|');
     const w = $('.mu-rotate__word', el);
     let i = 0;
+    // The slot glides to each word's width as it changes, so the headline never jumps
+    // and short words don't leave gaps around them.
+    const widthOf = (t) => {
+      const probe = document.createElement('span');
+      probe.className = 'mu-rotate__probe';
+      probe.textContent = t;
+      el.appendChild(probe);
+      const px = Math.ceil(probe.getBoundingClientRect().width);
+      probe.remove();
+      return px;
+    };
+    const fit = () => { el.style.width = `${widthOf(words[i])}px`; };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
     if (reduced) return;
     setInterval(() => {
       if (document.hidden) return;
       w.classList.add('is-out');
       setTimeout(() => {
         i = (i + 1) % words.length;
+        fit();
         w.textContent = words[i];
         w.classList.remove('is-out');
         w.classList.add('is-pre');

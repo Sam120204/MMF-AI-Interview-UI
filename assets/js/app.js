@@ -207,6 +207,11 @@
       const mark = f.logo ? `<img class="firm-logo" src="${f.logo}" alt="" loading="lazy">` : `<span class="firm-logo firm-logo--text">${esc(f.name[0])}</span>`;
       return `<label class="check" data-name="${esc(f.name.toLowerCase())}"><input type="checkbox" value="${esc(f.name)}"><span class="check__box">${icon('check')}</span>${mark}<span class="check__name">${esc(f.name)}</span><span class="check__count">${n}</span></label>`;
     }).join('') + '<p class="firm-list__none muted small" hidden>No firms match.</p>';
+    $('#fFirms').insertAdjacentHTML('afterend', `<button class="link-btn firm-more" id="fFirmMore" type="button">Show all ${D.bankFirms.length} firms</button>`);
+    $('#fFirmMore').addEventListener('click', () => {
+      const open = $('#fFirms').classList.toggle('is-expanded');
+      $('#fFirmMore').textContent = open ? 'Show fewer' : `Show all ${D.bankFirms.length} firms`;
+    });
 
     $('#fTopics').addEventListener('change', (e) => { toggleSet(bank.topics, e.target.value); renderBank(); });
     $('#fFirms').addEventListener('change', (e) => { toggleSet(bank.firms, e.target.value); renderBank(); });
@@ -215,6 +220,8 @@
       let shown = 0;
       $$('#fFirms .check').forEach((row) => { const hit = row.dataset.name.includes(q); row.hidden = !hit; shown += hit; });
       $('#fFirms .firm-list__none').hidden = shown > 0;
+      $('#fFirms').classList.toggle('is-searching', q.length > 0);
+      $('#fFirmMore').hidden = q.length > 0;
     });
     $('#fStatus').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;

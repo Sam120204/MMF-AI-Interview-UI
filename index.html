@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=28" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=21" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=29" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=23" />
 
   <script>
     // Apply saved theme before first paint to avoid a flash.
@@ -295,18 +295,22 @@
                     </div>
                   </div>
                 </div>
-                <p class="setup__estimate" id="ivEstimate"></p>
+                <label class="setup__voice">
+                  <h3 class="setup__h">Interviewer voice</h3>
+                  <select class="select" id="ivVoice">
+                    <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
+                    <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
+                  </select>
+                </label>
               </section>
 
-              <button type="button" class="setup__settings" id="ivSettingsOpen" aria-haspopup="dialog">
-                <svg class="i"><use href="#i-volume"/></svg>
-                <span><b>Interviewer settings</b><small id="ivSettingsSummary"></small></span>
-                <svg class="i setup__settings-go"><use href="#i-arrow-right"/></svg>
-              </button>
 
               <div class="setup__go">
                 <button class="btn btn--primary btn--lg" id="ivStart"><svg class="i"><use href="#i-mic"/></svg> Start interview</button>
-                <ul class="setup__checks" id="ivSupport"></ul>
+                <div class="setup__meta">
+                  <p class="setup__estimate" id="ivEstimate"></p>
+                  <ul class="setup__checks" id="ivSupport"></ul>
+                </div>
               </div>
               <p class="setup__fine">
                 <span>OpenAI key <b id="ivKeyMasked"></b> · <button class="link-btn" id="ivKeyRemove">Remove</button></span>
@@ -318,51 +322,13 @@
               <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&q=80&w=1000" alt="An empty meeting room with a long table" />
               <figcaption>
                 <ol class="setup__how">
-                  <li><b>One question at a time.</b> Read it, then unmute and answer out loud.</li>
+                  <li><b>One question at a time.</b> The interviewer reads it out; unmute to answer.</li>
                   <li><b>Jump around freely.</b> Pick any question from the list to go back.</li>
                   <li><b>Feedback at the end.</b> Scores, a summary and model answers.</li>
                 </ol>
               </figcaption>
             </figure>
           </div>
-
-          <dialog class="dialog" id="ivSettings" aria-labelledby="ivSettingsTitle">
-            <form method="dialog">
-              <header class="dialog__head">
-                <h3 id="ivSettingsTitle">Interviewer settings</h3>
-                <button class="icon-btn" value="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-              </header>
-              <div class="iv-advanced__grid">
-                <label class="field">
-                  <span class="field__label">Interviewer voice</span>
-                  <select class="select" id="ivVoice">
-                    <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
-                    <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span class="field__label">Speaking rate <output id="ivRateOut">1.0×</output></span>
-                  <input type="range" id="ivRate" min="0.7" max="1.3" step="0.05" value="1" />
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivAutoRead" />
-                  <span class="switch__track"></span>
-                  <span>Read each question aloud automatically</span>
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivAutoMic" checked />
-                  <span class="switch__track"></span>
-                  <span>Start the mic after a question is read</span>
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivShowText" checked />
-                  <span class="switch__track"></span>
-                  <span>Show the question text on screen</span>
-                </label>
-              </div>
-              <footer class="dialog__foot"><button class="btn btn--primary" value="done">Done</button></footer>
-            </form>
-          </dialog>
 
           <section class="setup-history" id="ivHistoryWrap" hidden>
             <h3 class="setup__h">Recent interviews</h3>
@@ -583,11 +549,11 @@
   <script defer src="assets/js/store.js?v=6"></script>
   <script defer src="assets/js/feedback.js?v=9"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
-  <script defer src="assets/js/app.js?v=14"></script>
+  <script defer src="assets/js/app.js?v=15"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=25"></script>
+  <script defer src="assets/js/interview.js?v=26"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
-  <script defer src="assets/js/magic.js?v=7"></script>
+  <script defer src="assets/js/magic.js?v=9"></script>
 </body>
 </html>
