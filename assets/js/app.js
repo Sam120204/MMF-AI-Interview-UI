@@ -95,8 +95,7 @@
     get isOpen() { return !this.el.hidden; },
     open(html, onClose) {
       if (!this.isOpen) this.lastFocus = document.activeElement;
-      this.panel.innerHTML = `<button class="icon-btn modal__close" data-close aria-label="Close">${icon('x')}</button>${html}`;
-      this.panel.scrollTop = 0;
+      this.panel.innerHTML = `<button class="icon-btn modal__close" data-close aria-label="Close">${icon('x')}</button><div class="modal__scroll">${html}</div>`;
       this.el.hidden = false;
       document.body.style.overflow = 'hidden';
       this.onClose = onClose || null;

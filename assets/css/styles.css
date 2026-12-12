@@ -676,7 +676,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .modal__panel {
   position: relative;
   width: 100%; max-width: 780px; max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  display: flex; flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -686,6 +687,9 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 .modal__close { position: absolute; top: 16px; right: 16px; z-index: 2; }
+/* The pop-up's content scrolls inside the rounded panel, so the scrollbar never
+   pokes out past its corners and the close button stays put. */
+.modal__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 
 .qd__head { padding: 30px 32px 22px; border-bottom: 1px solid var(--line); }
 .qd__head .qcard__meta { padding-right: 40px; }
@@ -2079,6 +2083,9 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 .qlist { list-style: none; margin: 0; padding: 0 10px; display: flex; flex-direction: column; gap: 2px; }
 .qlist__item { padding: 10px 10px 11px; border-radius: 12px; transition: background .2s; }
 .qlist__item.is-now { background: var(--surface); box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+.call .qlist__item { cursor: pointer; }
+.call .qlist__item:not(.is-now):hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.call .qlist__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .qlist__item.is-pending .qlist__q { color: var(--ink-3); }
 .qlist__top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .qlist__n { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--ink-3); }
@@ -2149,6 +2156,7 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
   transition: background .15s, transform .15s var(--ease), box-shadow .1s linear;
 }
 .call__mic .i { width: 19px; height: 19px; }
+.call__mic, .call__end, .call__submit, .qlist__item { -webkit-user-select: none; user-select: none; }
 .call__mic .i--stop { display: none; }
 .call__mic:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 85%, var(--accent)); }
 .call__mic:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

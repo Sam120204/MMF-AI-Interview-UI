@@ -354,7 +354,7 @@
   // =====================================================
   function start(questions, label) {
     sess = {
-      questions, label, i: 0, results: [], pending: [], startedAt: Date.now(), token: 0,
+      questions, label, i: 0, results: [], pending: [], seen: new Set(), startedAt: Date.now(), token: 0,
       finalText: '', interim: '', typed: !SR, listening: false, speakMs: 0, listenStart: 0, typedStart: 0, rec: null,
     };
     el.setup.hidden = true;
@@ -376,6 +376,7 @@
   // candidate taps Read aloud, so nothing plays the moment the session opens.
   async function ask() {
     const q = sess.questions[sess.i];
+    sess.seen.add(sess.i);
     ++sess.token;
     if (sess.listening) await stopListening();
     stopSpeaking();
@@ -419,15 +420,16 @@
 
   function setState(s) {
     sess.state = s;
-    const msg = {
+    let msg = {
       asking: `${icon('volume')} Reading the question…`,
       ready: 'You\'re muted. Unmute when you\'re ready to answer.',
       listening: '<span class="rec"></span> Listening… mute when you\'re done',
       paused: 'Muted. Unmute to keep going, or submit your answer.',
       typing: `${icon('keyboard')} Type your answer, then submit.`,
     }[s];
-    if (el.status.dataset.s !== s) {
-      el.status.dataset.s = s;
+    if (s === 'ready' && sess.results[sess.i]) msg = 'You\'ve answered this one. Unmute to answer again, or pick another question.';
+    if (el.status.dataset.s !== s + sess.i) {
+      el.status.dataset.s = s + sess.i;
       el.status.innerHTML = `<span class="sweep">${msg}</span>`;
     }
     el.mic.classList.toggle('is-recording', s === 'listening');
@@ -454,10 +456,10 @@
     const aria = { done: 'Answered', skipped: 'Skipped', now: 'Current question', pending: 'Not asked yet' };
     el.qlist.innerHTML = sess.questions.map((q, i) => {
       const r = sess.results[i];
-      const status = r ? 'done' : i === sess.i ? 'now' : i < sess.i ? 'skipped' : 'pending';
+      const status = r ? 'done' : i === sess.i ? 'now' : sess.seen.has(i) ? 'skipped' : 'pending';
       const text = r ? r.text.replace(/\s+/g, ' ') : '';
       const snippet = text.length > 110 ? `${text.slice(0, 110)}…` : text;
-      return `<li class="qlist__item is-${status}">
+      return `<li class="qlist__item is-${status}${r && i === sess.i ? ' is-now' : ''}" data-i="${i}" role="button" tabindex="0" aria-current="${i === sess.i}" title="${i === sess.i ? 'Current question' : 'Go to this question'}">
         <div class="qlist__top">
           <span class="qlist__n">${String(i + 1).padStart(2, '0')}</span>
           ${q.isFollowUp ? '<span class="qlist__fu">Follow-up</span>' : ''}
@@ -609,17 +611,33 @@
       </div>`;
   }
 
+  // Moves on to the next question you haven't answered; finishes when none are left after this one.
   function next() {
+    stopSpeaking();
+    let j = sess.i + 1;
+    while (j < sess.questions.length && sess.results[j]) j++;
+    if (j >= sess.questions.length) return finish();
+    sess.i = j;
+    ask();
+  }
+
+  // Jump to any question from the list. Answering one again replaces the earlier answer.
+  function goTo(i) {
+    if (!sess || sess.finishing || i === sess.i || i < 0 || i >= sess.questions.length) return;
+    sess.i = i;
+    ask();
+  }
+  el.qlist.addEventListener('click', (e) => { const li = e.target.closest('.qlist__item'); if (li) goTo(+li.dataset.i); });
+  el.qlist.addEventListener('keydown', (e) => {
+    const li = e.target.closest('.qlist__item');
+    if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(+li.dataset.i); }
+  });
+
+  function skip() {
     stopSpeaking();
     if (sess.i >= sess.questions.length - 1) return finish();
     sess.i++;
     ask();
-  }
-
-  function skip() {
-    stopSpeaking();
-    sess.results[sess.i] = undefined;
-    next();
   }
 
   async function teardown() {
