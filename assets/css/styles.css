@@ -570,12 +570,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
    ========================================================= */
 .bank { display: grid; grid-template-columns: 264px 1fr; gap: 32px; align-items: start; }
 .bank__filters {
-  position: sticky; top: calc(var(--nav-h) + 20px);
   display: flex; flex-direction: column; gap: 24px;
-  max-height: calc(100vh - var(--nav-h) - 40px);
-  overflow-y: auto;
-  padding-right: 6px;
-  scrollbar-width: thin;
 }
 .filter-group h4 { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
 .filter-group .chip { height: 28px; font-size: 12.5px; padding: 0 10px; }
@@ -2395,3 +2390,19 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .radio-row__n { margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--ink-3); }
 .radio-row.is-active .radio-row__n { color: var(--accent); }
 .radio-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Firm filter: search box plus a scrolling list of firms with logos and counts */
+.firm-search { position: relative; display: block; margin-bottom: 8px; }
+.firm-search .i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-3); pointer-events: none; }
+.firm-search input {
+  width: 100%; height: 36px; padding: 0 10px 0 33px;
+  border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px;
+}
+.firm-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.firm-list { max-height: 228px; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; margin: 0 -8px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.firm-list .check[hidden] { display: none; }
+.firm-logo { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; background: #fff; flex: none; }
+.firm-logo--text { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); font-size: 10.5px; font-weight: 600; }
+.check__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.firm-list__none { margin: 6px 0; }

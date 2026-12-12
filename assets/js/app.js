@@ -192,7 +192,7 @@
   // =====================================================
   // QUESTION BANK
   // =====================================================
-  const bank = { q: '', topics: new Set(), firm: '', status: 'all', sort: 'firm', filtered: [] };
+  const bank = { q: '', topics: new Set(), firms: new Set(), status: 'all', sort: 'firm', filtered: [] };
   const searchIndex = Object.fromEntries(D.questions.map((q) => [q.id, [
     q.title, q.firm, q.role, q.round, topicById[q.topic]?.name,
   ].join(' ').toLowerCase()]));
@@ -202,10 +202,20 @@
       const n = BANK.filter((q) => q.topic === t.id).length;
       return `<label class="check" data-topic="${t.id}"><input type="checkbox" value="${t.id}"><span class="check__box">${icon('check')}</span><span class="topic-dot"></span>${t.name}<span class="check__count">${n}</span></label>`;
     }).join('');
-    $('#fFirm').innerHTML = '<option value="">All firms</option>' + D.bankFirms.map((f) => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
+    $('#fFirms').innerHTML = D.bankFirms.map((f) => {
+      const n = BANK.filter((q) => q.firm === f.name).length;
+      const mark = f.logo ? `<img class="firm-logo" src="${f.logo}" alt="" loading="lazy">` : `<span class="firm-logo firm-logo--text">${esc(f.name[0])}</span>`;
+      return `<label class="check" data-name="${esc(f.name.toLowerCase())}"><input type="checkbox" value="${esc(f.name)}"><span class="check__box">${icon('check')}</span>${mark}<span class="check__name">${esc(f.name)}</span><span class="check__count">${n}</span></label>`;
+    }).join('') + '<p class="firm-list__none muted small" hidden>No firms match.</p>';
 
     $('#fTopics').addEventListener('change', (e) => { toggleSet(bank.topics, e.target.value); renderBank(); });
-    $('#fFirm').addEventListener('change', (e) => { bank.firm = e.target.value; renderBank(); });
+    $('#fFirms').addEventListener('change', (e) => { toggleSet(bank.firms, e.target.value); renderBank(); });
+    $('#fFirmSearch').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      $$('#fFirms .check').forEach((row) => { const hit = row.dataset.name.includes(q); row.hidden = !hit; shown += hit; });
+      $('#fFirms .firm-list__none').hidden = shown > 0;
+    });
     $('#fStatus').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       bank.status = b.dataset.v; renderBank();
@@ -244,7 +254,7 @@
       const [kind, ...rest] = b.dataset.rm.split(':');
       const v = rest.join(':');
       if (kind === 'topic') bank.topics.delete(v);
-      if (kind === 'firm') bank.firm = '';
+      if (kind === 'firm') bank.firms.delete(v);
       if (kind === 'status') bank.status = 'all';
       if (kind === 'q') { bank.q = ''; $('#bankSearch').value = ''; }
       renderBank();
@@ -254,7 +264,7 @@
   function toggleSet(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
   function resetFilters() {
     bank.topics.clear();
-    bank.firm = ''; bank.status = 'all'; bank.q = '';
+    bank.firms.clear(); bank.status = 'all'; bank.q = '';
     $('#bankSearch').value = '';
     renderBank();
   }
@@ -263,7 +273,7 @@
     const q = bank.q.trim().toLowerCase();
     const list = BANK.filter((x) =>
       (!bank.topics.size || bank.topics.has(x.topic)) &&
-      (!bank.firm || x.firm === bank.firm) &&
+      (!bank.firms.size || bank.firms.has(x.firm)) &&
       (bank.status === 'all' ||
         (bank.status === 'solved' && S.has('solved', x.id)) ||
         (bank.status === 'todo' && !S.has('solved', x.id)) ||
@@ -312,12 +322,12 @@
   function renderBank() {
     bank.filtered = filterQuestions();
     $$('#fTopics input').forEach((i) => { i.checked = bank.topics.has(i.value); });
-    $('#fFirm').value = bank.firm;
+    $$('#fFirms input').forEach((i) => { i.checked = bank.firms.has(i.value); });
     renderStatus();
 
     const chips = [
       ...[...bank.topics].map((v) => [`topic:${v}`, topicById[v].name]),
-      ...(bank.firm ? [[`firm:${bank.firm}`, bank.firm]] : []),
+      ...[...bank.firms].map((v) => [`firm:${v}`, v]),
       ...(bank.status !== 'all' ? [[`status:${bank.status}`, { todo: 'To do', solved: 'Solved', saved: 'Saved' }[bank.status]]] : []),
       ...(bank.q.trim() ? [[`q:`, `“${bank.q.trim()}”`]] : []),
     ];
@@ -361,13 +371,8 @@
         ${x.solution ? `<div class="reveal reveal--solution is-locked">
           <button class="reveal__head" data-reveal>${icon('check')} Solution <span class="reveal__hint">Try it first, then click to reveal</span></button>
           <div class="reveal__body">${x.solution}</div>
-        </div>` : '<p class="muted small">No model answer yet. Practise it out loud, then write your answer in your notes.</p>'}
+        </div>` : '<p class="muted small">No model answer yet. Try practising it out loud.</p>'}
         ${x.followUps?.length ? `<div><div class="qd__section-title">Likely follow-ups</div><ul class="followups">${x.followUps.map((f) => `<li>${f}</li>`).join('')}</ul></div>` : ''}
-        <div class="notes">
-          <label class="qd__section-title" for="qNotes" style="display:block">Your notes</label>
-          <textarea class="input" id="qNotes" rows="3" placeholder="Your approach, mistakes to avoid, how you'd say it in an interview…">${esc(S.state.notes[x.id] || '')}</textarea>
-          <div class="notes__foot"><span id="qNotesStatus">${S.state.notes[x.id] ? 'Saved' : ''}</span><span>Private to you, saved on this device</span></div>
-        </div>
         ${related.length ? `<div><div class="qd__section-title">Related questions</div><ul class="mini-q-list">${related.map((o) => `<li><button data-go="${o.id}"><span>${esc(o.title)}</span><span class="muted small">${esc(o.firm || topicById[o.topic].name)}</span>${pill(o.difficulty)}</button></li>`).join('')}</ul></div>` : ''}
       </div>
       <footer class="qd__foot">
@@ -392,18 +397,6 @@
     const p = modal.panel;
     p.addEventListener('click', onQuestionModalClick);
 
-    let saveTimer;
-    const notes = $('#qNotes', p);
-    notes.addEventListener('input', () => {
-      $('#qNotesStatus', p).textContent = 'Saving…';
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        const next = { ...S.state.notes };
-        if (notes.value.trim()) next[id] = notes.value; else delete next[id];
-        S.set('notes', next);
-        $('#qNotesStatus', p).textContent = notes.value.trim() ? 'Saved' : '';
-      }, 400);
-    });
   }
   function onQuestionModalClick(e) {
     const id = parseHash().sub;
@@ -435,7 +428,7 @@
     enter(sub, params) {
       if (params.has('status')) { bank.status = params.get('status'); }
       if (params.has('topic')) { bank.topics = new Set([params.get('topic')]); }
-      if (params.has('firm')) { bank.firm = params.get('firm'); }
+      if (params.has('firm')) { bank.firms = new Set([params.get('firm')]); }
       if ([...params.keys()].length) history.replaceState(null, '', '#/questions' + (sub ? '/' + sub : ''));
       renderBank();
       if (sub) {
