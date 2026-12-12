@@ -448,10 +448,7 @@
     ];
     $('#activeFilters').innerHTML = chips.map(([k, l]) => `<button data-rm="${esc(k)}">${esc(l)}${icon('x')}</button>`).join('');
     const n = bank.filtered.length;
-    const countEl = $('#bankCount');
-    if (!countEl.firstElementChild) countEl.innerHTML = '<span></span> <span></span>';
-    numberFlow(countEl.children[0], n);
-    countEl.children[1].textContent = `question${n === 1 ? '' : 's'}`;
+    $('#bankCount').textContent = `${n} question${n === 1 ? '' : 's'}`;
 
     const list = $('#qList');
     const job = ++listJob;
