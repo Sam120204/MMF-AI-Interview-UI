@@ -295,6 +295,46 @@
     { v: 'solved', label: 'Solved', icon: 'check', n: () => BANK.filter((q) => S.has('solved', q.id)).length },
     { v: 'saved', label: 'Saved', icon: 'bookmark', n: () => BANK.filter((q) => S.has('saved', q.id)).length },
   ];
+  // ---------- Number Flow (after SmoothUI number-flow) ----------
+  // Each digit that changes rolls out and the new one rolls in from the direction of the
+  // change; digits that stay the same don't move.
+  const flowReduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function numberFlow(el, value) {
+    const next = String(value);
+    const prev = el.dataset.v;
+    if (prev === next) return;
+    el.dataset.v = next;
+    el.classList.add('nflow');
+    el.setAttribute('aria-label', next);
+    if (prev === undefined || flowReduced.matches) {
+      el.innerHTML = [...next].map((d) => `<span class="nflow__d" aria-hidden="true">${d}</span>`).join('');
+      return;
+    }
+    const up = Number(next) > Number(prev);
+    const len = Math.max(prev.length, next.length);
+    const a = prev.padStart(len, ' '), b = next.padStart(len, ' ');
+    const opts = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    el.innerHTML = '';
+    for (let k = 0; k < len; k++) {
+      if (b[k] === ' ') continue;
+      const cell = document.createElement('span');
+      cell.className = 'nflow__d';
+      cell.setAttribute('aria-hidden', 'true');
+      cell.textContent = b[k];
+      el.appendChild(cell);
+      if (a[k] === b[k]) continue;
+      cell.animate([{ opacity: 0, transform: `translateY(${up ? 60 : -60}%)` }, { opacity: 1, transform: 'none' }], opts);
+      if (a[k] !== ' ') {
+        const old = document.createElement('span');
+        old.className = 'nflow__old';
+        old.textContent = a[k];
+        cell.appendChild(old);
+        old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${up ? -60 : 60}%)` }], opts);
+        setTimeout(() => old.remove(), opts.duration + 30);
+      }
+    }
+  }
+
   function renderStatus() {
     const list = $('#fStatus');
     if (!list.querySelector('.radio-row')) {
@@ -306,7 +346,7 @@
       const on = s.v === bank.status;
       row.classList.toggle('is-active', on);
       row.setAttribute('aria-checked', on);
-      $('.radio-row__n', row).textContent = s.n();
+      numberFlow($('.radio-row__n', row), s.n());
     });
     fluidSelect(list, $('.radio-row.is-active', list));
   }
@@ -387,7 +427,10 @@
     ];
     $('#activeFilters').innerHTML = chips.map(([k, l]) => `<button data-rm="${esc(k)}">${esc(l)}${icon('x')}</button>`).join('');
     const n = bank.filtered.length;
-    $('#bankCount').textContent = `${n} question${n === 1 ? '' : 's'}`;
+    const countEl = $('#bankCount');
+    if (!countEl.firstElementChild) countEl.innerHTML = '<span></span> <span></span>';
+    numberFlow(countEl.children[0], n);
+    countEl.children[1].textContent = `question${n === 1 ? '' : 's'}`;
 
     const list = $('#qList');
     list.innerHTML = n ? bank.filtered.map(qCard).join('') : `
@@ -398,7 +441,13 @@
 
     const solved = BANK.filter((q) => S.has('solved', q.id)).length;
     const pct = Math.round((solved / BANK.length) * 100);
-    $('#bankProgress').innerHTML = `${ring(pct, pct + '%')}<div><b>${solved} / ${BANK.length} solved</b><small>${Object.keys(S.state.saved).length} saved · progress stays on this device</small></div>`;
+    const prog = $('#bankProgress');
+    if (!prog.querySelector('[data-solved]')) {
+      prog.innerHTML = `<span class="progress-mini__ring"></span><div><b><span data-solved></span> / ${BANK.length} solved</b><small><span data-saved></span> saved · progress stays on this device</small></div>`;
+    }
+    $('.progress-mini__ring', prog).innerHTML = ring(pct, pct + '%');
+    numberFlow($('[data-solved]', prog), solved);
+    numberFlow($('[data-saved]', prog), Object.keys(S.state.saved).length);
   }
 
   function questionModal(x) {

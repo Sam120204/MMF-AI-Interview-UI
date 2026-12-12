@@ -2387,3 +2387,9 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .fluid__active { background: var(--accent-soft); }
 .fluid__hover.is-still, .fluid__active.is-still { transition: none; }
 @media (prefers-reduced-motion: reduce) { .fluid__hover, .fluid__active { transition: opacity .12s; } }
+
+/* Number Flow: rolling digits for counts (after SmoothUI number-flow). */
+.nflow { display: inline-flex; font-variant-numeric: tabular-nums; }
+.nflow__d { position: relative; display: inline-block; }
+.nflow__old { position: absolute; inset: 0; }
+.progress-mini__ring { display: contents; }
