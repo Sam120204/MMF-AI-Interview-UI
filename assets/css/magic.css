@@ -153,7 +153,6 @@
 /* ---------- Blur Fade (scroll reveal + page enter) ---------- */
 .sd-reveal { filter: blur(6px); transition: opacity .6s var(--ease), transform .6s var(--ease), filter .6s var(--ease); }
 .sd-reveal.is-in { filter: none; }
-@keyframes sd-enter { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* ---------- Confetti canvas ---------- */
 .mu-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200; }

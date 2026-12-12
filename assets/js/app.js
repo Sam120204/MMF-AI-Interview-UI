@@ -243,7 +243,12 @@
         const on = S.toggle(act.dataset.act, card.dataset.qid);
         if (act.dataset.act === 'solved') toast(on ? 'Marked as solved' : 'Unmarked', on ? 'success' : 'info');
         else toast(on ? 'Saved to your list' : 'Removed from saved', on ? 'success' : 'info');
-        renderBank();
+        const dropsOut = bank.status !== 'all' && (bank.status === 'saved' ? act.dataset.act === 'saved' : act.dataset.act === 'solved');
+        if (dropsOut) { renderBank(); return; }
+        card.outerHTML = qCard(BANK.find((q) => q.id === card.dataset.qid));
+        renderMath($(`[data-qid="${card.dataset.qid}"]`, list));
+        renderStatus();
+        renderProgress();
         return;
       }
       location.hash = `#/questions/${card.dataset.qid}`;
@@ -410,9 +415,10 @@
 
   function toListTop() {
     const top = $('.bank').getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64) - 20;
-    if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
   }
 
+  let listJob = 0;
   function renderBank() {
     bank.filtered = filterQuestions();
     $$('#fTopics input').forEach((i) => { i.checked = bank.topics.has(i.value); });
@@ -433,11 +439,27 @@
     countEl.children[1].textContent = `question${n === 1 ? '' : 's'}`;
 
     const list = $('#qList');
-    list.innerHTML = n ? bank.filtered.map(qCard).join('') : `
+    const job = ++listJob;
+    const FIRST = 24, BATCH = 60;
+    list.innerHTML = n ? bank.filtered.slice(0, FIRST).map(qCard).join('') : `
       <div class="empty"><h4>No questions match these filters</h4><p>Try removing a filter, or add a question you were asked.</p>
       <button class="btn btn--ghost" data-reset>Reset filters</button></div>`;
     const r = $('[data-reset]', list); if (r) r.addEventListener('click', resetFilters);
     renderMath(list);
+    const more = (from) => {
+      if (job !== listJob || from >= n) return;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = bank.filtered.slice(from, from + BATCH).map(qCard).join('');
+      renderMath(tpl.content);
+      list.appendChild(tpl.content);
+      setTimeout(() => more(from + BATCH), 0);
+    };
+    setTimeout(() => more(FIRST), 0);
+
+    renderProgress();
+  }
+
+  function renderProgress() {
 
     const solved = BANK.filter((q) => S.has('solved', q.id)).length;
     const pct = Math.round((solved / BANK.length) * 100);
