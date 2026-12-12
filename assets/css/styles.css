@@ -2178,10 +2178,8 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 24px); min-height: 540
    One card: the choices on the left, a photo of the interviewer on the right.
    ========================================================= */
 .iv-setup { display: block; }
-/* The start card fills the rest of the screen below the page title. */
 .setup {
   display: grid; grid-template-columns: minmax(0, 1fr) 460px;
-  min-height: max(560px, calc(100dvh - var(--nav-h) - 250px));
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -2221,7 +2219,7 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 24px); min-height: 540
 .setup__checks li { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--pos); }
 .setup__checks li.is-warn { color: var(--warn); }
 .setup__checks .i { width: 15px; height: 15px; }
-.setup__fine { margin: auto 0 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-3); }
+.setup__fine { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-3); }
 .setup__fine b { font-weight: 500; color: var(--ink-2); }
 .link-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .link-btn:hover { color: var(--ink); }
