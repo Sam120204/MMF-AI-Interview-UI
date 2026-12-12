@@ -39,23 +39,32 @@
   // =====================================================
   // SETUP
   // =====================================================
+  const TOPIC_ICON = { all: 'grid', behavioral: 'users', markets: 'globe', finance: 'briefcase', investments: 'pie', quant: 'sigma', coding: 'code', brainteasers: 'bulb' };
   function renderSetup() {
-    $('#ivTracks').innerHTML = [{ id: 'all', name: 'All topics' }, ...D.topics].map((t) =>
-      `<button class="track-opt ${t.id === cfg.topic ? 'is-active' : ''}" data-t="${t.id}">${esc(t.name)}</button>`).join('');
+    const count = (id) => D.questions.filter((q) => id === 'all' || q.topic === id).length;
+    $('#ivTracks').innerHTML = [{ id: 'all', name: 'Mixed' }, ...D.topics].map((t) => {
+      const on = t.id === cfg.topic;
+      return `<button class="topic-opt ${on ? 'is-active' : ''}" data-t="${t.id}" role="radio" aria-checked="${on}">
+        ${icon(TOPIC_ICON[t.id] || 'book')}<span class="topic-opt__name">${esc(t.name)}</span><span class="topic-opt__n">${count(t.id)} questions</span>
+      </button>`;
+    }).join('');
 
-    const ok = (b) => `<span class="${b ? 'ok' : 'no'}">${icon(b ? 'check' : 'x')}</span>`;
-    $('#ivSupport').innerHTML = `
-      <li>${ok(AI.has() || Boolean(synth))} Interviewer voice (${AI.has() ? 'OpenAI' : 'browser'})</li>
-      <li>${ok(Boolean(SR))} Live transcription</li>
-      <li>${ok(hasMic)} Microphone access</li>
-      ${SR ? '' : '<li class="support-note">Voice answers need Chrome, Edge or Safari. You can still type your answers here.</li>'}`;
+    // Only mention the browser when something is missing.
+    const issues = [
+      !SR && 'Voice answers need Chrome, Edge or Safari, so you\'ll type instead',
+      SR && !hasMic && 'Allow microphone access when your browser asks',
+    ].filter(Boolean);
+    $('#ivSupport').innerHTML = issues.length
+      ? issues.map((t) => `<li class="is-warn">${icon('x')} ${t}</li>`).join('')
+      : `<li>${icon('check')} Mic and transcription ready</li>`;
 
-    $('#ivKeyMasked').textContent = AI.masked() || 'Not set';
-    const hist = [...S.state.sessions].reverse().slice(0, 5);
-    $('#ivHistory').innerHTML = hist.length ? hist.map((s) => `
-      <li><span>${esc(s.track ? topicName(s.track) : 'Custom')}<small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></span>
-      <span class="score-badge ${scoreClass(s.score)}">${s.score.toFixed(1)}</span></li>`).join('')
-      : '<li class="muted small">No sessions yet. Your scores will appear here.</li>';
+    $('#ivKeyMasked').textContent = AI.masked() ? 'saved' : 'not set';
+    const hist = [...S.state.sessions].reverse().slice(0, 4);
+    $('#ivHistoryWrap').hidden = !hist.length;
+    $('#ivHistory').innerHTML = hist.map((s) => `
+      <li><span class="score-badge ${scoreClass(s.score)}">${s.score.toFixed(1)}</span>
+      <span>${esc(s.track ? topicName(s.track) : 'Custom set')}</span>
+      <small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></li>`).join('');
   }
 
   function bindSegmented(sel, key, parse = (v) => v) {
@@ -71,7 +80,7 @@
     const qs = pickQuestions();
     const mins = Math.max(1, Math.round(qs.reduce((a, q) => a + FE.targetSeconds(q) + 45, 0) / 60));
     $('#ivEstimate').innerHTML = qs.length
-      ? `<b>${qs.length} question${qs.length === 1 ? '' : 's'}</b> · about ${mins} min`
+      ? `${icon('clock')} About <b>${mins} minutes</b>`
       : 'No questions match these settings yet';
   }
 
@@ -125,7 +134,7 @@
     $('#ivTracks').addEventListener('click', (e) => {
       const b = e.target.closest('[data-t]'); if (!b) return;
       cfg.topic = b.dataset.t;
-      $$('#ivTracks .track-opt').forEach((x) => x.classList.toggle('is-active', x === b));
+      $$('#ivTracks .topic-opt').forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b); });
       renderEstimate();
     });
     renderEstimate();

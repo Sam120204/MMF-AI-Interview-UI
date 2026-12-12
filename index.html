@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=18" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20" />
   <link rel="stylesheet" href="assets/css/magic.css?v=20" />
 
   <script>
@@ -272,73 +272,83 @@
 
         <!-- Setup -->
         <div class="iv-setup" id="ivSetup" hidden>
-          <div class="card card--pad iv-config">
-            <div class="iv-step">
-              <div class="iv-step__label"><span>1</span> Choose a topic</div>
-              <div class="track-radio" id="ivTracks"></div>
-            </div>
-            <div class="iv-row">
-              <div class="iv-step">
-                <div class="iv-step__label"><span>2</span> Length</div>
-                <div class="segmented" id="ivLength">
-                  <button data-v="3" class="is-active">3 Qs</button>
-                  <button data-v="5">5 Qs</button>
-                  <button data-v="8">8 Qs</button>
+          <div class="setup">
+            <div class="setup__form">
+              <section class="setup__sec">
+                <h3 class="setup__h">What do you want to practise?</h3>
+                <div class="topic-grid" id="ivTracks" role="radiogroup" aria-label="Topic"></div>
+              </section>
+
+              <section class="setup__sec setup__row">
+                <div>
+                  <h3 class="setup__h">How many questions?</h3>
+                  <div class="segmented segmented--lg" id="ivLength">
+                    <button data-v="3" class="is-active">3</button>
+                    <button data-v="5">5</button>
+                    <button data-v="8">8</button>
+                  </div>
                 </div>
+                <p class="setup__estimate" id="ivEstimate"></p>
+              </section>
+
+              <details class="iv-advanced">
+                <summary>Interviewer settings</summary>
+                <div class="iv-advanced__grid">
+                  <label class="field">
+                    <span class="field__label">Interviewer voice</span>
+                    <select class="select" id="ivVoice">
+                      <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
+                      <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field__label">Speaking rate <output id="ivRateOut">1.0×</output></span>
+                    <input type="range" id="ivRate" min="0.7" max="1.3" step="0.05" value="1" />
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" id="ivAutoRead" />
+                    <span class="switch__track"></span>
+                    <span>Read each question aloud automatically</span>
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" id="ivAutoMic" checked />
+                    <span class="switch__track"></span>
+                    <span>Start the mic after a question is read</span>
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" id="ivShowText" checked />
+                    <span class="switch__track"></span>
+                    <span>Show the question text on screen</span>
+                  </label>
+                </div>
+              </details>
+
+              <div class="setup__go">
+                <button class="btn btn--primary btn--lg" id="ivStart"><svg class="i"><use href="#i-mic"/></svg> Start interview</button>
+                <ul class="setup__checks" id="ivSupport"></ul>
               </div>
+              <p class="setup__fine">
+                <span>OpenAI key <b id="ivKeyMasked"></b> · <button class="link-btn" id="ivKeyRemove">Remove</button></span>
+                <span>Speech is transcribed in your browser. Only the text of your answers goes to OpenAI for grading.</span>
+              </p>
             </div>
-            <details class="iv-advanced">
-              <summary>Interviewer settings</summary>
-              <div class="iv-advanced__grid">
-                <label class="field">
-                  <span class="field__label">Interviewer voice</span>
-                  <select class="select" id="ivVoice">
-                    <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
-                    <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
-                  </select>
-                </label>
-                <label class="field">
-                  <span class="field__label">Speaking rate <output id="ivRateOut">1.0×</output></span>
-                  <input type="range" id="ivRate" min="0.7" max="1.3" step="0.05" value="1" />
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivAutoRead" />
-                  <span class="switch__track"></span>
-                  <span>Read each question aloud automatically</span>
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivAutoMic" checked />
-                  <span class="switch__track"></span>
-                  <span>Start the mic after a question is read</span>
-                </label>
-                <label class="switch">
-                  <input type="checkbox" id="ivShowText" checked />
-                  <span class="switch__track"></span>
-                  <span>Show the question text on screen</span>
-                </label>
-              </div>
-            </details>
-            <div class="iv-start">
-              <button class="btn btn--primary btn--lg" id="ivStart"><svg class="i"><use href="#i-mic"/></svg> Start interview</button>
-              <span class="iv-estimate" id="ivEstimate"></span>
-              <span class="muted small" style="flex-basis:100%">Speech is transcribed in your browser. Only the text of your answer is sent to OpenAI for grading.</span>
-            </div>
+
+            <figure class="setup__photo">
+              <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&q=80&w=900" alt="An interviewer in an office, smiling" />
+              <figcaption>
+                <ol class="setup__how">
+                  <li><b>One question at a time.</b> Read it, then unmute and answer out loud.</li>
+                  <li><b>Jump around freely.</b> Pick any question from the list to go back.</li>
+                  <li><b>Feedback at the end.</b> Scores, a summary and model answers.</li>
+                </ol>
+              </figcaption>
+            </figure>
           </div>
 
-          <aside class="iv-aside">
-            <div class="card card--pad">
-              <h4 class="card__title">OpenAI key</h4>
-              <div class="iv-keyrow"><code id="ivKeyMasked"></code><button class="btn btn--subtle btn--sm" id="ivKeyRemove">Remove</button></div>
-            </div>
-            <div class="card card--pad">
-              <h4 class="card__title">Browser check</h4>
-              <ul class="support-list" id="ivSupport"></ul>
-            </div>
-            <div class="card card--pad">
-              <h4 class="card__title">Recent sessions</h4>
-              <ul class="session-list" id="ivHistory"></ul>
-            </div>
-          </aside>
+          <section class="setup-history" id="ivHistoryWrap" hidden>
+            <h3 class="setup__h">Recent interviews</h3>
+            <ul class="setup-history__list" id="ivHistory"></ul>
+          </section>
         </div>
 
         <!-- Live session: a call with the AI interviewer, the question below it, and a side panel -->
@@ -556,7 +566,7 @@
   <script defer src="assets/js/bank.js?v=2"></script>
   <script defer src="assets/js/app.js?v=12"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=20"></script>
+  <script defer src="assets/js/interview.js?v=21"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>
