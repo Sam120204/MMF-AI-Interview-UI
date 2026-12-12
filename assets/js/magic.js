@@ -20,14 +20,16 @@
       probe.className = 'mu-rotate__probe';
       probe.textContent = t;
       el.appendChild(probe);
-      const px = Math.ceil(probe.getBoundingClientRect().width);
+      const px = probe.offsetWidth;
       probe.remove();
       return px;
     };
-    const fit = () => { el.style.width = `${widthOf(words[i])}px`; };
+    // A hidden page measures 0, so leave the width alone until the headline is on screen.
+    const fit = () => { const px = widthOf(words[i]); el.style.width = px ? `${px + 2}px` : ''; };
     fit();
     document.fonts?.ready.then(fit);
     window.addEventListener('resize', fit);
+    document.addEventListener('mmf:view', () => requestAnimationFrame(fit));
     if (reduced) return;
     setInterval(() => {
       if (document.hidden) return;

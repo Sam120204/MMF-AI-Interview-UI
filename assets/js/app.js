@@ -188,6 +188,11 @@
   ].join(' ').toLowerCase()]));
 
   function buildFilters() {
+    requestAnimationFrame(() => {
+      fluidHover($('#fTopics'), '.check');
+      fluidHover($('#fFirms'), '.check');
+      fluidHover($('#fStatus'), '.radio-row');
+    });
     $('#fTopics').innerHTML = D.topics.filter((t) => t.id !== 'brainteasers').map((t) => {
       const n = BANK.filter((q) => q.topic === t.id).length;
       return `<label class="check" data-topic="${t.id}"><input type="checkbox" value="${t.id}"><span class="check__box">${icon('check')}</span><span class="topic-dot"></span>${t.name}<span class="check__count">${n}</span></label>`;
@@ -203,8 +208,8 @@
       $('#fFirmMore').textContent = open ? 'Show fewer' : `Show all ${D.bankFirms.length} firms`;
     });
 
-    $('#fTopics').addEventListener('change', (e) => { toggleSet(bank.topics, e.target.value); renderBank(); });
-    $('#fFirms').addEventListener('change', (e) => { toggleSet(bank.firms, e.target.value); renderBank(); });
+    $('#fTopics').addEventListener('change', (e) => { toggleSet(bank.topics, e.target.value); renderBank(); toListTop(); });
+    $('#fFirms').addEventListener('change', (e) => { toggleSet(bank.firms, e.target.value); renderBank(); toListTop(); });
     $('#fFirmSearch').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
       let shown = 0;
@@ -215,7 +220,7 @@
     });
     $('#fStatus').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      bank.status = b.dataset.v; renderBank();
+      bank.status = b.dataset.v; renderBank(); toListTop();
     });
     $('#fReset').addEventListener('click', resetFilters);
     $('#bankSort').addEventListener('change', (e) => { bank.sort = e.target.value; renderBank(); });
@@ -291,11 +296,58 @@
     { v: 'saved', label: 'Saved', icon: 'bookmark', n: () => BANK.filter((q) => S.has('saved', q.id)).length },
   ];
   function renderStatus() {
-    $('#fStatus').innerHTML = STATUS.map((s) => {
+    const list = $('#fStatus');
+    if (!list.querySelector('.radio-row')) {
+      list.insertAdjacentHTML('beforeend', STATUS.map((s) =>
+        `<button class="radio-row" data-v="${s.v}" role="radio">${icon(s.icon)}<span>${s.label}</span><span class="radio-row__n"></span></button>`).join(''));
+    }
+    STATUS.forEach((s) => {
+      const row = $(`.radio-row[data-v="${s.v}"]`, list);
       const on = s.v === bank.status;
-      return `<button class="radio-row ${on ? 'is-active' : ''}" data-v="${s.v}" role="radio" aria-checked="${on}">
-        ${icon(s.icon)}<span>${s.label}</span><span class="radio-row__n">${s.n()}</span></button>`;
-    }).join('');
+      row.classList.toggle('is-active', on);
+      row.setAttribute('aria-checked', on);
+      $('.radio-row__n', row).textContent = s.n();
+    });
+    fluidSelect(list, $('.radio-row.is-active', list));
+  }
+
+  // ---------- Fluid highlight (after SmoothUI fluid-hover-highlight + radio-group) ----------
+  // One soft highlight glides between rows as you hover, instead of each row lighting up
+  // on its own; a second marker slides to the selected row.
+  function fluidHover(list, rowSel) {
+    list.classList.add('fluid');
+    const hl = document.createElement('span');
+    hl.className = 'fluid__hover';
+    hl.setAttribute('aria-hidden', 'true');
+    list.prepend(hl);
+    let on = false;
+    list.addEventListener('pointerover', (e) => {
+      const row = e.target.closest(rowSel);
+      if (!row || !list.contains(row)) return;
+      if (!on) { hl.classList.add('is-still'); fluidPlace(hl, row); void hl.offsetWidth; hl.classList.remove('is-still'); }
+      fluidPlace(hl, row);
+      hl.classList.add('is-on');
+      on = true;
+    });
+    list.addEventListener('pointerleave', () => { hl.classList.remove('is-on'); on = false; });
+  }
+  function fluidPlace(box, row) {
+    box.style.transform = `translateY(${row.offsetTop}px)`;
+    box.style.height = `${row.offsetHeight}px`;
+  }
+  function fluidSelect(list, row) {
+    let mark = $('.fluid__active', list);
+    const first = !mark;
+    if (first) {
+      mark = document.createElement('span');
+      mark.className = 'fluid__active is-still';
+      mark.setAttribute('aria-hidden', 'true');
+      list.prepend(mark);
+    }
+    if (!row) { mark.hidden = true; return; }
+    mark.hidden = false;
+    fluidPlace(mark, row);
+    if (first) requestAnimationFrame(() => mark.classList.remove('is-still'));
   }
 
   function qCard(x) {
@@ -314,6 +366,11 @@
         </div>
       </div>
     </article>`;
+  }
+
+  function toListTop() {
+    const top = $('.bank').getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64) - 20;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
   }
 
   function renderBank() {

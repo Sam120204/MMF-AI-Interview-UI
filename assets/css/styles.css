@@ -506,7 +506,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 }
 .filter-group h4 { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
 .filter-group .chip { height: 28px; font-size: 12.5px; padding: 0 10px; }
-.check-list { display: flex; flex-direction: column; gap: 1px; }
+.check-list { position: relative; display: flex; flex-direction: column; gap: 1px; }
 .check {
   display: flex; align-items: center; gap: 10px;
   padding: 5px 10px;
@@ -516,6 +516,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
   transition: background .12s;
 }
 .check:hover { background: var(--surface-2); color: var(--ink); }
+.fluid .check:hover, .fluid .radio-row:hover { background: transparent; }
 .check input { position: absolute; opacity: 0; pointer-events: none; }
 .check__box {
   width: 16px; height: 16px; border-radius: 5px;
@@ -554,6 +555,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .active-filters button .i { width: 12px; height: 12px; }
 
 .q-list { display: flex; flex-direction: column; gap: 10px; }
+.bank__main { min-height: calc(100vh - var(--nav-h)); }
 .qcard {
   position: relative;
   display: grid; grid-template-columns: 1fr auto; gap: 20px;
@@ -2299,7 +2301,7 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .topic-opt.is-active[data-topic] .i { color: var(--t); }
 
 /* Status filter: one row per status, with how many questions are in it */
-.radio-list { display: flex; flex-direction: column; gap: 0; }
+.radio-list { position: relative; display: flex; flex-direction: column; gap: 0; }
 .radio-row {
   display: flex; align-items: center; gap: 10px;
   width: 100%; padding: 5px 10px;
@@ -2309,7 +2311,7 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 }
 .radio-row .i { width: 15px; height: 15px; color: var(--ink-3); flex: none; }
 .radio-row:hover { background: var(--surface-2); color: var(--ink); }
-.radio-row.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.radio-row.is-active { color: var(--accent); font-weight: 600; }
 .radio-row.is-active .i { color: var(--accent); }
 .radio-row__n { margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--ink-3); }
 .radio-row.is-active .radio-row__n { color: var(--accent); }
@@ -2370,3 +2372,18 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .setup__voice .dd, .setup__voice .select { width: 100%; }
 .setup__meta { display: flex; flex-direction: column; gap: 4px; }
 .setup__meta .setup__estimate { margin: 0; }
+
+/* Fluid highlight: one hover pill that glides between rows, and a selection marker that
+   slides to the chosen status (after SmoothUI fluid-hover-highlight and radio-group). */
+.fluid { position: relative; isolation: isolate; }
+.fluid > .check, .fluid > .radio-row { position: relative; z-index: 1; }
+.fluid__hover, .fluid__active {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 0;
+  border-radius: 10px; pointer-events: none;
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1), height .32s cubic-bezier(.22, 1, .36, 1), opacity .12s;
+}
+.fluid__hover { background: var(--surface-2); opacity: 0; }
+.fluid__hover.is-on { opacity: 1; }
+.fluid__active { background: var(--accent-soft); }
+.fluid__hover.is-still, .fluid__active.is-still { transition: none; }
+@media (prefers-reduced-motion: reduce) { .fluid__hover, .fluid__active { transition: opacity .12s; } }
