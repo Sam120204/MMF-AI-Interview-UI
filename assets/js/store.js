@@ -3,7 +3,7 @@
  */
 window.MMF_STORE = (() => {
   const KEY = 'mmf-superday-v1';
-  const state = { solved: {}, saved: {}, notes: {}, contacts: [], shYear: 1, sessions: [], drills: [], checklist: {}, theme: null };
+  const state = { solved: {}, saved: {}, notes: {}, contacts: [], shYear: 1, sessions: [], drills: [], checklist: {} };
 
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');

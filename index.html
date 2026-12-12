@@ -11,16 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=29" />
-  <link rel="stylesheet" href="assets/css/magic.css?v=23" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=31" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=24" />
 
-  <script>
-    // Apply saved theme before first paint to avoid a flash.
-    try {
-      var t = JSON.parse(localStorage.getItem('mmf-superday-v1') || '{}').theme;
-      if (t) document.documentElement.setAttribute('data-theme', t);
-    } catch (e) {}
-  </script>
 </head>
 <body>
   <!-- Icon sprite (Lucide-style, MIT) -->
@@ -37,7 +30,6 @@
       <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
       <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
@@ -112,10 +104,6 @@
           <svg class="i"><use href="#i-search"/></svg>
           <span>Search</span>
           <kbd>⌘K</kbd>
-        </button>
-        <button class="icon-btn" id="themeToggle" aria-label="Toggle colour theme">
-          <svg class="i i--sun"><use href="#i-sun"/></svg>
-          <svg class="i i--moon"><use href="#i-moon"/></svg>
         </button>
         <a class="icon-btn nav__account" id="accountBtn" href="#/login" aria-label="Sign in" title="Sign in">
           <svg class="i"><use href="#i-user"/></svg>
@@ -546,14 +534,14 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="assets/js/config.js?v=9"></script>
   <script defer src="assets/js/data.js?v=7"></script>
-  <script defer src="assets/js/store.js?v=6"></script>
+  <script defer src="assets/js/store.js?v=7"></script>
   <script defer src="assets/js/feedback.js?v=9"></script>
   <script defer src="assets/js/bank.js?v=2"></script>
-  <script defer src="assets/js/app.js?v=15"></script>
+  <script defer src="assets/js/app.js?v=16"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
   <script defer src="assets/js/interview.js?v=26"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
-  <script defer src="assets/js/magic.js?v=9"></script>
+  <script defer src="assets/js/magic.js?v=10"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /**
- * Superday — core app: routing, theme, home, question bank,
+ * Superday — core app: routing, home, question bank,
  * brain teasers, contribute, command palette.
  */
 (() => {
@@ -145,7 +145,7 @@
   }
   window.addEventListener('hashchange', route);
 
-  // ---------- nav / theme ----------
+  // ---------- nav ----------
   const nav = $('#nav');
   const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -158,16 +158,6 @@
     menuBtn.setAttribute('aria-expanded', String(open));
   });
 
-  const isDark = () => {
-    const t = document.documentElement.getAttribute('data-theme');
-    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-  };
-  $('#themeToggle').addEventListener('click', () => {
-    const next = isDark() ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    S.set('theme', next);
-    document.dispatchEvent(new CustomEvent('mmf:theme'));
-  });
 
   if (C.showSampleBanner && !sessionStorage.getItem('mmf-sample-hidden')) {
     const bar = document.createElement('div');

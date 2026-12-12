@@ -145,27 +145,4 @@
     }).observe(toastEl, { childList: true, characterData: true, subtree: true });
   }
 
-  // ---------- Animated Theme Toggler (circular View Transition) ----------
-  const themeBtn = $('#themeToggle');
-  let inTransition = false;
-  if (themeBtn && document.startViewTransition && !reduced) {
-    themeBtn.addEventListener('click', (e) => {
-      if (inTransition) return;
-      e.stopImmediatePropagation();
-      const r = themeBtn.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      const vt = document.startViewTransition(() => {
-        inTransition = true;
-        themeBtn.click();
-        inTransition = false;
-      });
-      vt.ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
-        );
-      });
-    }, true);
-  }
 })();
