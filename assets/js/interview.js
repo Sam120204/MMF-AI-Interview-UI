@@ -77,6 +77,12 @@
     });
   }
 
+  function renderSettingsSummary() {
+    const voice = $('#ivVoice').selectedOptions[0]?.textContent || 'Alloy';
+    const parts = [`${voice} voice`, `${cfg.rate.toFixed(2).replace(/0$/, '')}× speed`, $('#ivAutoRead').checked ? 'reads questions aloud' : 'questions on screen'];
+    $('#ivSettingsSummary').textContent = parts.join(' · ');
+  }
+
   const MAX_QUESTIONS = 20;
   const poolSize = () => D.questions.filter((q) => cfg.topic === 'all' || q.topic === cfg.topic).length;
   function setLength(n) {
@@ -164,8 +170,14 @@
     lenInput.addEventListener('change', () => setLength(parseInt(lenInput.value, 10) || 1));
     lenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') setLength(parseInt(lenInput.value, 10) || 1); });
     setLength(cfg.length);
-    $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); });
-    $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; });
+    $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); renderSettingsSummary(); });
+    $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; renderSettingsSummary(); });
+    // Settings open in a pop-up, so the start card keeps its size.
+    const dlg = $('#ivSettings');
+    $('#ivSettingsOpen').addEventListener('click', () => dlg.showModal());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('change', renderSettingsSummary);
+    renderSettingsSummary();
     initKey();
     $('#ivStart').addEventListener('click', () => {
       const qs = pickQuestions();

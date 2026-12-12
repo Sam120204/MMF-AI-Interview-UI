@@ -291,7 +291,6 @@
   scrollbar-width: thin; animation: dd-in .14s ease-out;
 }
 .dd__menu { width: max-content; max-width: min(420px, calc(100vw - 16px)); }
-.bank__filters { overflow-x: hidden; }
 @keyframes dd-in { from { opacity: 0; transform: translateY(-4px); } }
 .dd__menu li {
   display: flex; align-items: center; gap: 8px; padding: 9px 12px 9px 8px; border-radius: 8px;

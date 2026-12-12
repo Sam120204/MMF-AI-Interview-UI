@@ -577,8 +577,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 .check-list { display: flex; flex-direction: column; gap: 1px; }
 .check {
   display: flex; align-items: center; gap: 10px;
-  padding: 6px 8px; margin: 0 -8px;
-  border-radius: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
   font-size: 13.5px; color: var(--ink-2);
   cursor: pointer;
   transition: background .12s;
@@ -2381,8 +2381,8 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 .radio-list { display: flex; flex-direction: column; gap: 0; }
 .radio-row {
   display: flex; align-items: center; gap: 10px;
-  width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px;
-  border-radius: 8px;
+  width: 100%; padding: 7px 10px;
+  border-radius: 10px;
   font-size: 13.5px; color: var(--ink-2); text-align: left;
   transition: background .12s, color .12s;
 }
@@ -2403,9 +2403,40 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
   background: var(--surface); color: var(--ink); font: inherit; font-size: 13.5px;
 }
 .firm-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.firm-list { max-height: 228px; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; margin: 0 -8px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.firm-list { max-height: 236px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .firm-list .check[hidden] { display: none; }
 .firm-logo { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; background: #fff; flex: none; }
 .firm-logo--text { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); font-size: 10.5px; font-weight: 600; }
 .check__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .firm-list__none { margin: 6px 0; }
+
+/* Interviewer settings: a row on the start card that opens a pop-up */
+.setup__settings {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface-2); text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.setup__settings > .i { width: 18px; height: 18px; color: var(--ink-3); flex: none; }
+.setup__settings span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.setup__settings b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.setup__settings small { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setup__settings .setup__settings-go { margin-left: auto; width: 16px; height: 16px; color: var(--ink-3); transition: transform .2s var(--ease); }
+.setup__settings:hover { border-color: var(--line-2); background: var(--surface); }
+.setup__settings:hover .setup__settings-go { transform: translateX(3px); }
+.setup__settings:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.dialog {
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+  padding: 0; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.dialog[open] { animation: dialog-in .2s var(--ease); }
+@keyframes dialog-in { from { opacity: 0; } }
+.dialog::backdrop { background: rgba(6, 10, 20, .45); backdrop-filter: blur(4px); }
+.dialog__head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
+.dialog__head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.dialog .iv-advanced__grid { margin: 0; padding: 20px 24px 8px; }
+.dialog__foot { display: flex; justify-content: flex-end; padding: 16px 24px 20px; }
+@media (max-width: 640px) { .dialog .iv-advanced__grid { grid-template-columns: 1fr; } }
