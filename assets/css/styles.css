@@ -2070,7 +2070,10 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
 .call__railhead { display: flex; align-items: baseline; justify-content: space-between; padding: 20px 20px 12px; font-size: 13px; font-weight: 600; }
 .call__count { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .call__railfoot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
-.call__meta { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.call__meta { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; flex: none; }
+/* The topic name can be long, so only it gets cut off; the timer's pulsing dot needs room to glow. */
+.call__meta#ivTrackTag { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.call__rec { margin-left: 2px; }
 .call__meta #ivTimer { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .call__rec { width: 7px; height: 7px; border-radius: 50%; background: var(--neg); animation: pulse 1.6s infinite; flex: none; }
 
