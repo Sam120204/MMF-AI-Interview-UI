@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Superday · UofT MMF Interview Prep</title>
+  <meta name="description" content="Interview questions, answers and practice tools collected by students of the University of Toronto Master of Mathematical Finance program." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7.5 22a8.5 8.5 0 0 1 17 0z' fill='%232B54E0'/%3E%3Cpath d='M16 6.5v3M6.4 10.4l2.1 2.1M25.6 10.4l-2.1 2.1' fill='none' stroke='%23F2B544' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M3.5 26h25' fill='none' stroke='%232B54E0' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=44" />
+  <link rel="stylesheet" href="assets/css/magic.css?v=26" />
+
+</head>
+<body>
+  <!-- Icon sprite (Lucide-style, MIT) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Superday mark: the sun rising over a horizon, no frame. The horizon uses currentColor. -->
+      <symbol id="logo" viewBox="0 0 32 32">
+        <path d="M7.5 22a8.5 8.5 0 0 1 17 0z" fill="#2B54E0"/>
+        <path d="M16 6.5v3M6.4 10.4l2.1 2.1M25.6 10.4l-2.1 2.1" fill="none" stroke="#F2B544" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M3.5 26h25" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+      <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/><path d="M19 17v4M17 19h4"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M18.9 13.9A7 7 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 11.3 5.5M12 19v3"/><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3M9 9v3a3 3 0 0 0 5.1 2.1"/></symbol>
+      <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.5 12.8 12.8 0 0 0 2.8.7 2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.2 4.2 2 2 0 0 1 5.2 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9.1 9.9"/><path d="M22 2 2 22"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+      <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+      <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></symbol>
+      <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+      <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#/home" aria-label="Superday home">
+        <svg class="brand__mark" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="brand__lockup">
+          <span class="brand__text">Superday</span>
+        </span>
+      </a>
+
+      <nav class="nav__links" id="navLinks" aria-label="Primary">
+        <span class="nav__pill" aria-hidden="true"></span>
+        <a href="#/interview" data-route="interview">Mock interview</a>
+        <a href="#/questions" data-route="questions">Interview questions</a>
+        <a href="#/brainteasers" data-route="brainteasers">Brain teasers</a>
+        <a href="#/contribute" data-route="contribute" class="nav__menu-only">Add a question</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="search-trigger" id="paletteOpen" aria-label="Search (Ctrl K)" title="Search (Ctrl K)">
+          <svg class="i"><use href="#i-search"/></svg>
+          <span>Search</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <a class="icon-btn nav__account" id="accountBtn" href="#/login" aria-label="Sign in" title="Sign in">
+          <svg class="i"><use href="#i-user"/></svg>
+        </a>
+        <button class="icon-btn nav__menu" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+          <svg class="i i--open"><use href="#i-menu"/></svg>
+          <svg class="i i--close"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HOME ============ -->
+    <section class="view" data-view="home">
+      <div class="home-first">
+      <div class="container home-hero">
+        <div class="home-hero__copy">
+          <h1 class="display home-hero__title">Get the <span class="mu-rotate" data-words="quant|trading|risk|research"><span class="mu-rotate__word">quant</span></span> offer.</h1>
+          <p class="lede">Real interview questions, classic brain teasers and an AI mock interviewer, from UofT MMF students.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--lg mu-rainbow" href="#/interview"><svg class="i"><use href="#i-mic"/></svg> <span>Start a mock interview</span></a>
+            <a class="btn btn--ghost btn--lg mu-hover-btn" href="#/questions">Browse questions <svg class="i"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container mu-marquee-wrap">
+        <p class="mu-marquee-wrap__label">Questions reported from interviews at</p>
+        <div class="mu-marquee" id="muMarquee"></div>
+      </div>
+      </div>
+
+
+      <div class="container section section--tight">
+        <div class="bento">
+          <a class="bento-card" href="#/interview">
+            <img src="https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&q=80&w=1000" alt="An empty interview room" loading="lazy" />
+            <div class="bento-card__body">
+              <h3>Mock interview</h3>
+              <p>Answer out loud. Get scored on the key points.</p>
+              <span class="bento-card__cta">Start an interview <svg class="i"><use href="#i-arrow-right"/></svg></span>
+            </div>
+          </a>
+          <a class="bento-card" href="#/questions">
+            <img src="https://images.unsplash.com/photo-1635372722656-389f87a941b7?auto=format&fit=crop&q=80&w=1000" alt="A chalkboard full of equations" loading="lazy" />
+            <div class="bento-card__body">
+              <h3>Interview questions</h3>
+              <p><b id="homeQCount"></b> questions reported by MMF students.</p>
+              <span class="bento-card__cta">Browse questions <svg class="i"><use href="#i-arrow-right"/></svg></span>
+            </div>
+          </a>
+          <a class="bento-card" href="#/brainteasers">
+            <img src="https://images.unsplash.com/photo-1586165368502-1bad197a6461?auto=format&fit=crop&q=80&w=900" alt="" loading="lazy" />
+            <div class="bento-card__body">
+              <h3>Brain teasers</h3>
+              <p><b id="homeBtCount"></b> classics, with hints and solutions.</p>
+              <span class="bento-card__cta">Try one <svg class="i"><use href="#i-arrow-right"/></svg></span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="container section">
+        <div class="home-cta">
+          <p><b>Just finished an interview?</b> Add the questions you were asked.</p>
+          <a class="btn btn--ghost mu-hover-btn" href="#/contribute">Add a question <svg class="i"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUESTIONS ============ -->
+    <section class="view" data-view="questions" hidden>
+      <div class="container">
+        <header class="page-head">
+          <h1 class="display">Interview questions.</h1>
+          <p class="lede lede--wide">Questions MMF ’27 students were asked in real interviews, by firm, role and round.</p>
+        </header>
+
+        <div class="bank">
+          <aside class="bank__filters" id="bankFilters" aria-label="Filters">
+            <div class="progress-mini" id="bankProgress"></div>
+
+            <div class="filter-group">
+              <h4>Topic</h4>
+              <div class="check-list" id="fTopics"></div>
+            </div>
+            <div class="filter-group">
+              <h4>Firm</h4>
+              <label class="firm-search">
+                <svg class="i"><use href="#i-search"/></svg>
+                <input type="search" id="fFirmSearch" placeholder="Search firms" aria-label="Search firms" autocomplete="off" />
+              </label>
+              <div class="check-list firm-list" id="fFirms"></div>
+            </div>
+            <div class="filter-group">
+              <h4>Status</h4>
+              <div class="radio-list" id="fStatus" role="radiogroup" aria-label="Status"></div>
+            </div>
+            <button class="btn btn--subtle btn--block" id="fReset">Reset filters</button>
+          </aside>
+
+          <div class="bank__main">
+            <div class="bank__toolbar">
+              <label class="search-input">
+                <svg class="i"><use href="#i-search"/></svg>
+                <input type="search" id="bankSearch" placeholder="Search questions, topics, firms…" autocomplete="off" />
+                <kbd>/</kbd>
+              </label>
+              <button class="btn btn--subtle bank__filter-toggle" id="filterToggle"><svg class="i"><use href="#i-filter"/></svg> Filters</button>
+              <select class="select select--compact" id="bankSort" aria-label="Sort">
+                <option value="firm">By firm</option>
+                <option value="topic">By topic</option>
+              </select>
+              <button class="btn btn--ghost" id="randomQ"><svg class="i"><use href="#i-shuffle"/></svg> Random</button>
+            </div>
+            <div class="bank__summary">
+              <span id="bankCount"></span>
+              <div class="active-filters" id="activeFilters"></div>
+            </div>
+            <div class="q-list" id="qList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MOCK INTERVIEW ============ -->
+    <section class="view" data-view="interview" hidden>
+      <div class="container">
+        <header class="page-head">
+          <h1 class="display">Mock interview.</h1>
+          <p class="lede">Answer out loud. Get scored on the key points.</p>
+        </header>
+
+        <!-- OpenAI key -->
+        <div class="iv-key card card--pad" id="ivKey" hidden>
+          <h2 class="iv-key__title">Connect your OpenAI key</h2>
+          <p class="iv-key__lede">The interviewer uses OpenAI to read questions aloud, grade your answers and ask follow-ups. You pay OpenAI directly for what you use; a session usually costs a few cents.</p>
+          <ol class="iv-key__steps">
+            <li>Sign in at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.</li>
+            <li>Click <b>Create new secret key</b> and copy it. It starts with <code>sk-</code>.</li>
+            <li>Add a few dollars of credit under <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener">Billing</a>. New accounts can't call the API without it.</li>
+            <li>Paste the key below.</li>
+          </ol>
+          <form class="iv-key__form" id="ivKeyForm" autocomplete="off">
+            <input class="input" id="ivKeyInput" type="password" placeholder="sk-..." spellcheck="false" autocomplete="off" aria-label="OpenAI API key" />
+            <button class="btn btn--primary" id="ivKeySave" type="submit">Save and continue <svg class="i"><use href="#i-arrow-right"/></svg></button>
+          </form>
+          <p class="iv-key__err" id="ivKeyErr" role="alert" hidden></p>
+          <p class="muted small">Your key is saved only in this browser and is sent only to <code>api.openai.com</code>. Remove it any time from the setup screen. Step-by-step help: <a href="https://help.openai.com/en/articles/4936850-where-do-i-find-my-openai-api-key" target="_blank" rel="noopener">Where do I find my OpenAI API key?</a></p>
+        </div>
+
+        <!-- Setup -->
+        <div class="iv-setup" id="ivSetup" hidden>
+          <div class="setup">
+            <div class="setup__form">
+              <section class="setup__sec">
+                <h3 class="setup__h">What do you want to practise?</h3>
+                <div class="topic-grid" id="ivTracks" role="radiogroup" aria-label="Topic"></div>
+              </section>
+
+              <section class="setup__sec setup__row">
+                <div>
+                  <h3 class="setup__h">How many questions?</h3>
+                  <div class="qcount">
+                    <div class="stepper">
+                      <button type="button" id="ivLenDown" aria-label="Fewer questions">&minus;</button>
+                      <input type="number" id="ivLenInput" min="1" max="20" value="3" inputmode="numeric" aria-label="Number of questions" />
+                      <button type="button" id="ivLenUp" aria-label="More questions">+</button>
+                    </div>
+                    <div class="segmented" id="ivLength" aria-label="Quick picks">
+                      <button data-v="3" class="is-active">3</button>
+                      <button data-v="5">5</button>
+                      <button data-v="8">8</button>
+                      <button data-v="10">10</button>
+                    </div>
+                  </div>
+                </div>
+                <label class="setup__voice">
+                  <h3 class="setup__h">Interviewer voice</h3>
+                  <select class="select" id="ivVoice">
+                    <option value="alloy">Alloy</option><option value="ash">Ash</option><option value="coral">Coral</option>
+                    <option value="echo">Echo</option><option value="sage">Sage</option><option value="shimmer">Shimmer</option><option value="verse">Verse</option>
+                  </select>
+                </label>
+              </section>
+
+
+              <div class="setup__go">
+                <button class="btn btn--primary btn--lg" id="ivStart"><svg class="i"><use href="#i-mic"/></svg> Start interview</button>
+                <div class="setup__meta">
+                  <p class="setup__estimate" id="ivEstimate"></p>
+                  <ul class="setup__checks" id="ivSupport"></ul>
+                </div>
+              </div>
+              <p class="setup__fine">
+                <span>OpenAI key <b id="ivKeyMasked"></b> · <button class="link-btn" id="ivKeyRemove">Remove</button></span>
+                <span>Speech is transcribed in your browser. Only the text of your answers goes to OpenAI for grading.</span>
+              </p>
+            </div>
+
+            <figure class="setup__photo">
+              <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&q=80&w=1000" alt="An empty meeting room with a long table" />
+              <figcaption>
+                <ol class="setup__how">
+                  <li><b>One question at a time.</b> The interviewer reads it out; unmute to answer.</li>
+                  <li><b>Jump around freely.</b> Pick any question from the list to go back.</li>
+                  <li><b>Feedback at the end.</b> Scores, a summary and model answers.</li>
+                </ol>
+              </figcaption>
+            </figure>
+          </div>
+
+          <section class="setup-history" id="ivHistoryWrap" hidden>
+            <h3 class="setup__h">Recent interviews</h3>
+            <ul class="setup-history__list" id="ivHistory"></ul>
+          </section>
+        </div>
+
+        <!-- Live session: a call with the AI interviewer, the question below it, and a side panel -->
+        <div class="iv-session" id="ivSession" hidden>
+          <section class="call" id="ivCall" data-state="idle" aria-label="Mock interview">
+            <!-- Question list, built into the left of the interview -->
+            <aside class="call__rail">
+              <div class="call__railhead"><span>Questions</span><span class="call__count" id="ivQCount"></span></div>
+              <ol class="qlist" id="ivQList"></ol>
+              <div class="call__railfoot">
+                <span class="call__meta"><span class="call__rec"></span><span id="ivTimer">0:00</span></span>
+                <span class="call__meta" id="ivTrackTag"></span>
+              </div>
+            </aside>
+
+            <div class="call__stage">
+              <div class="call__top">
+                <p class="call__eyebrow"><span id="ivProgress">Question 1 of 3</span><span id="ivQMeta"></span></p>
+                <div class="call__ai">
+                  <div class="siri siri--call" id="ivOrb" aria-hidden="true">
+                    <div class="siri__bloom"></div>
+                    <div class="siri__clip"><div class="siri__disc"><span class="siri__sheen"></span><span class="siri__rim"></span></div></div>
+                  </div>
+                  <span class="call__ainame">AI interviewer</span>
+                </div>
+              </div>
+
+              <div class="call__screen">
+                <span id="ivQNum" hidden></span>
+                <div class="call__question" id="ivQuestion"></div>
+                <div class="star" id="ivStar" hidden></div>
+              </div>
+
+              <div class="call__bottom">
+                <div class="call__captions" id="ivTranscriptWrap">
+                  <div class="call__caption" id="ivTranscript"></div>
+                  <textarea class="call__typed" id="ivTyped" rows="3" placeholder="Voice isn't available, so type your answer here. Write maths in LaTeX, e.g. $E[X] = \mu$." hidden></textarea>
+                  <div class="iv-preview" id="ivPreview" hidden></div>
+                </div>
+                <div class="call__status" id="ivStatus" aria-live="polite">Getting ready…</div>
+                <div class="call__controls">
+                  <button class="call__mic" id="ivMic" title="Unmute and answer"><svg class="i i--mic"><use href="#i-mic-off"/></svg><svg class="i i--stop"><use href="#i-mic"/></svg><span id="ivMicLabel">Unmute</span></button>
+                  <button class="btn btn--primary call__submit" id="ivSubmit" disabled>Submit answer <svg class="i"><use href="#i-arrow-right"/></svg></button>
+                  <span class="call__spacer"></span>
+                  <button class="btn btn--ghost btn--sm call__skip" id="ivSkip"><svg class="i"><use href="#i-skip"/></svg> Skip</button>
+                  <button class="call__end" id="ivEnd"><svg class="i"><use href="#i-logout"/></svg>End interview</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Summary -->
+        <div class="iv-summary" id="ivSummary" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ BRAIN TEASERS ============ -->
+    <section class="view" data-view="brainteasers" hidden>
+      <div class="container">
+        <header class="page-head page-head--photo">
+          <div>
+            <h1 class="display">Brain teasers.</h1>
+            <p class="lede">The classics trading and research desks still ask. Try each one before you open the solution.</p>
+            <p class="bt-count" id="btCount"></p>
+          </div>
+          <img class="page-head__img" src="https://images.unsplash.com/photo-1586165368502-1bad197a6461?auto=format&fit=crop&q=80&w=900" alt="" />
+        </header>
+        <ol class="bt-list" id="btList"></ol>
+      </div>
+    </section>
+
+    <!-- ============ CONTRIBUTE ============ -->
+    <!-- ============ SIGN IN ============ -->
+    <section class="view" data-view="login" hidden>
+      <div class="container auth">
+        <div class="auth__photo" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1759092563766-ebb1ef8259df?auto=format&fit=crop&q=80&w=1000" alt="" />
+        </div>
+        <div class="auth__form-wrap">
+          <h1 class="display auth__title" id="authTitle">Sign in.</h1>
+          <p class="lede auth__lede" id="authLede"></p>
+          <form class="auth__form" id="authForm" novalidate>
+            <label class="field" data-only="signup">
+              <span class="field__label">Name</span>
+              <input class="input" name="name" autocomplete="name" placeholder="Your name" />
+            </label>
+            <label class="field">
+              <span class="field__label">Email</span>
+              <input class="input" name="email" type="email" autocomplete="email" placeholder="you@mail.utoronto.ca" required />
+            </label>
+            <label class="field" data-only="signup">
+              <span class="field__label">Cohort</span>
+              <select class="select" name="cohort">
+                <option>MMF ’27</option><option>MMF ’26</option><option>MMF ’28</option><option>Other</option>
+              </select>
+            </label>
+            <p class="auth__error" id="authError" hidden></p>
+            <button class="btn btn--primary btn--lg auth__submit" type="submit" id="authSubmit">Sign in</button>
+            <p class="auth__switch" id="authSwitch"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ YOUR PREP (signed in) ============ -->
+    <section class="view" data-view="account" hidden>
+      <div class="container">
+        <header class="page-head account-head">
+          <div>
+            <h1 class="display" id="accHello">Your prep.</h1>
+            <p class="lede" id="accMeta"></p>
+          </div>
+          <button class="btn btn--ghost" id="signOut"><svg class="i"><use href="#i-logout"/></svg> Sign out</button>
+        </header>
+        <div class="acc-stats" id="accStats"></div>
+        <div class="acc-cols">
+          <section>
+            <h2 class="acc-h">Saved questions</h2>
+            <ul class="acc-list" id="accSaved"></ul>
+          </section>
+          <section>
+            <h2 class="acc-h">Recent mock interviews</h2>
+            <ul class="acc-list" id="accSessions"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="contribute" hidden>
+      <div class="container">
+        <header class="page-head">
+          <h1 class="display">Add a question.</h1>
+          <p class="lede">Share a question you were asked. Every submission is reviewed.</p>
+        </header>
+
+        <div class="contribute">
+          <div class="card card--pad">
+            <form class="form" id="contribForm" novalidate>
+              <div class="form__grid" id="contribFields"></div>
+              <div class="form__actions">
+                <label class="switch">
+                  <input type="checkbox" name="anonymous" checked />
+                  <span class="switch__track"></span>
+                  <span>Post anonymously (shown as your cohort, e.g. "MMF ’26")</span>
+                </label>
+                <div class="form__btns">
+                  <button type="button" class="btn btn--ghost" id="contribPreview"><svg class="i"><use href="#i-eye"/></svg> Preview</button>
+                  <button type="submit" class="btn btn--primary"><svg class="i"><use href="#i-send"/></svg> Submit for review</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <aside class="contribute__aside">
+            <div class="card card--pad notice">
+              <div class="notice__icon"><svg class="i"><use href="#i-lock"/></svg></div>
+              <div>
+                <h4>Respect confidentiality</h4>
+                <p>Don't post questions from assessments you agreed not to share, and leave out anything that could identify an interviewer. If you're not sure, describe the type of question instead of quoting it.</p>
+              </div>
+            </div>
+            <div class="card card--pad">
+              <h4 class="card__title">What makes a great submission</h4>
+              <ul class="ticks">
+                <li>The question as close to word for word as you remember</li>
+                <li>Context: the round, the format and how long you had</li>
+                <li>Your answer, plus how the interviewer reacted</li>
+                <li>Any follow-ups they asked</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__simple">
+      <div class="footer__bottom">
+        <p class="footer__note">© <span id="year"></span> Superday. Run by UofT students. Not affiliated with the University of Toronto or any employer.</p>
+        <a class="mmf-logo mmf-logo--footer" href="https://www.mmf.utoronto.ca/" target="_blank" rel="noopener" title="UofT Master of Mathematical Finance"><img src="assets/logos/mmf-uoft.png" alt="University of Toronto, Master of Mathematical Finance" width="1600" height="226" /></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalPanel"></div>
+  </div>
+
+  <!-- Command palette -->
+  <div class="palette" id="palette" hidden>
+    <div class="palette__backdrop" data-close></div>
+    <div class="palette__panel" role="dialog" aria-modal="true" aria-label="Search">
+      <label class="palette__input">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input type="text" id="paletteInput" placeholder="Search questions, firms and pages…" autocomplete="off" />
+        <kbd>Esc</kbd>
+      </label>
+      <ul class="palette__list" id="paletteList" role="listbox"></ul>
+      <div class="palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/js/config.js?v=9"></script>
+  <script defer src="assets/js/data.js?v=7"></script>
+  <script defer src="assets/js/store.js?v=7"></script>
+  <script defer src="assets/js/feedback.js?v=9"></script>
+  <script defer src="assets/js/bank.js?v=2"></script>
+  <script defer src="assets/js/app.js?v=23"></script>
+  <script defer src="assets/js/openai.js?v=3"></script>
+  <script defer src="assets/js/interview.js?v=27"></script>
+  <script defer src="assets/js/ui.js?v=6"></script>
+  <script defer src="assets/js/dropdown.js?v=2"></script>
+  <script defer src="assets/js/magic.js?v=11"></script>
+</body>
+</html>
