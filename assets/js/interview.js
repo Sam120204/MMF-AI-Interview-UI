@@ -65,6 +65,7 @@
       <li><span class="score-badge ${scoreClass(s.score)}">${s.score.toFixed(1)}</span>
       <span>${esc(s.track ? topicName(s.track) : 'Custom set')}</span>
       <small>${new Date(s.date).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${s.n} question${s.n === 1 ? '' : 's'}</small></li>`).join('');
+    setLength(cfg.length);
   }
 
   function bindSegmented(sel, key, parse = (v) => v) {
@@ -74,6 +75,23 @@
       $$(`${sel} button`).forEach((x) => x.classList.toggle('is-active', x === b));
       renderEstimate();
     });
+  }
+
+  const MAX_QUESTIONS = 20;
+  const poolSize = () => D.questions.filter((q) => cfg.topic === 'all' || q.topic === cfg.topic).length;
+  function setLength(n) {
+    const max = Math.max(1, Math.min(MAX_QUESTIONS, poolSize()));
+    cfg.length = Math.max(1, Math.min(max, Math.round(n) || 1));
+    const input = $('#ivLenInput');
+    input.value = cfg.length;
+    input.max = max;
+    $('#ivLenDown').disabled = cfg.length <= 1;
+    $('#ivLenUp').disabled = cfg.length >= max;
+    $$('#ivLength button').forEach((b) => {
+      b.classList.toggle('is-active', +b.dataset.v === cfg.length);
+      b.disabled = +b.dataset.v > max;
+    });
+    renderEstimate();
   }
 
   function renderEstimate() {
@@ -135,10 +153,17 @@
       const b = e.target.closest('[data-t]'); if (!b) return;
       cfg.topic = b.dataset.t;
       $$('#ivTracks .topic-opt').forEach((x) => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', x === b); });
-      renderEstimate();
+      setLength(cfg.length);
     });
     renderEstimate();
-    bindSegmented('#ivLength', 'length', Number);
+    // Number of questions: type any number, use - and +, or tap a quick pick.
+    $('#ivLength').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setLength(+b.dataset.v); });
+    $('#ivLenDown').addEventListener('click', () => setLength(cfg.length - 1));
+    $('#ivLenUp').addEventListener('click', () => setLength(cfg.length + 1));
+    const lenInput = $('#ivLenInput');
+    lenInput.addEventListener('change', () => setLength(parseInt(lenInput.value, 10) || 1));
+    lenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') setLength(parseInt(lenInput.value, 10) || 1); });
+    setLength(cfg.length);
     $('#ivVoice').addEventListener('change', (e) => { cfg.voice = e.target.value; tts.cache.clear(); });
     $('#ivRate').addEventListener('input', (e) => { cfg.rate = +e.target.value; $('#ivRateOut').textContent = `${cfg.rate.toFixed(2).replace(/0$/, '')}×`; });
     initKey();

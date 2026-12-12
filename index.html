@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=21" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=22" />
   <link rel="stylesheet" href="assets/css/magic.css?v=20" />
 
   <script>
@@ -282,10 +282,18 @@
               <section class="setup__sec setup__row">
                 <div>
                   <h3 class="setup__h">How many questions?</h3>
-                  <div class="segmented segmented--lg" id="ivLength">
-                    <button data-v="3" class="is-active">3</button>
-                    <button data-v="5">5</button>
-                    <button data-v="8">8</button>
+                  <div class="qcount">
+                    <div class="stepper">
+                      <button type="button" id="ivLenDown" aria-label="Fewer questions">&minus;</button>
+                      <input type="number" id="ivLenInput" min="1" max="20" value="3" inputmode="numeric" aria-label="Number of questions" />
+                      <button type="button" id="ivLenUp" aria-label="More questions">+</button>
+                    </div>
+                    <div class="segmented" id="ivLength" aria-label="Quick picks">
+                      <button data-v="3" class="is-active">3</button>
+                      <button data-v="5">5</button>
+                      <button data-v="8">8</button>
+                      <button data-v="10">10</button>
+                    </div>
                   </div>
                 </div>
                 <p class="setup__estimate" id="ivEstimate"></p>
@@ -566,7 +574,7 @@
   <script defer src="assets/js/bank.js?v=2"></script>
   <script defer src="assets/js/app.js?v=12"></script>
   <script defer src="assets/js/openai.js?v=3"></script>
-  <script defer src="assets/js/interview.js?v=21"></script>
+  <script defer src="assets/js/interview.js?v=23"></script>
   <script defer src="assets/js/ui.js?v=6"></script>
   <script defer src="assets/js/dropdown.js?v=2"></script>
   <script defer src="assets/js/magic.js?v=7"></script>

@@ -2336,3 +2336,20 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
   .topic-opt { padding: 12px; column-gap: 9px; }
   .topic-opt__name { white-space: normal; font-size: 14px; line-height: 1.3; }
 }
+
+/* Number of questions: a stepper you can type into, plus quick picks */
+.qcount { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stepper { display: inline-flex; align-items: center; height: 42px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.stepper button { width: 40px; height: 100%; font-size: 18px; color: var(--ink-2); transition: background .15s, color .15s; }
+.stepper button:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.stepper button:disabled { color: var(--line-2); cursor: not-allowed; }
+.stepper input {
+  width: 48px; height: 100%; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  background: transparent; color: var(--ink); text-align: center;
+  font: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus { outline: none; background: var(--accent-soft); }
+.stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.qcount .segmented button:disabled { opacity: .35; cursor: not-allowed; }
