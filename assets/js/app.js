@@ -316,6 +316,21 @@
       return;
     }
     const up = Number(next) > Number(prev);
+    if (prev.length !== next.length) {
+      const opts = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+      const fromW = el.offsetWidth;
+      el.innerHTML = `<span class="nflow__d" aria-hidden="true">${next}</span>`;
+      el.animate([{ width: `${fromW}px` }, { width: `${el.offsetWidth}px` }], opts);
+      const cell = el.firstElementChild;
+      cell.animate([{ opacity: 0, transform: `translateY(${up ? 60 : -60}%)` }, { opacity: 1, transform: 'none' }], opts);
+      const old = document.createElement('span');
+      old.className = 'nflow__old';
+      old.textContent = prev;
+      el.appendChild(old);
+      old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${up ? -60 : 60}%)` }], opts);
+      setTimeout(() => old.remove(), opts.duration + 30);
+      return;
+    }
     const len = Math.max(prev.length, next.length);
     const a = prev.padStart(len, ' '), b = next.padStart(len, ' ');
     const opts = { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };

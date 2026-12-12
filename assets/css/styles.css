@@ -2161,8 +2161,8 @@ a.card:hover, .qcard:hover, .emp-chip:hover, .firm-card:hover {
    and the question list scrolls inside the card. */
 body.in-call .footer,
 body.in-call [data-view="interview"] .page-head { display: none; }
-body.in-call [data-view="interview"] > .container { max-width: 1440px; padding-top: 20px; padding-bottom: 20px; }
-body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540px; }
+body.in-call [data-view="interview"] > .container { max-width: 1440px; padding-top: 12px; padding-bottom: 12px; }
+body.in-call .call { height: calc(100dvh - var(--nav-h) - 24px); min-height: 540px; }
 .call__rail { min-height: 0; }
 .call__rail .qlist { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 10px; scrollbar-width: thin; }
 .call__stage { min-height: 0; }
@@ -2391,7 +2391,8 @@ body.in-call .call { height: calc(100dvh - var(--nav-h) - 40px); min-height: 540
 @media (prefers-reduced-motion: reduce) { .fluid__hover, .fluid__active { transition: opacity .12s; } }
 
 /* Number Flow: rolling digits for counts (after SmoothUI number-flow). */
-.nflow { display: inline-flex; font-variant-numeric: tabular-nums; }
+.nflow { position: relative; display: inline-flex; font-variant-numeric: tabular-nums; overflow: clip; overflow-clip-margin: 0; }
+.nflow > .nflow__old { left: 0; right: auto; white-space: nowrap; }
 .nflow__d { position: relative; display: inline-block; }
 .nflow__old { position: absolute; inset: 0; }
 .progress-mini__ring { display: contents; }
