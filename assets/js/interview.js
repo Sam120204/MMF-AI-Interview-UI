@@ -40,12 +40,23 @@
   // SETUP
   // =====================================================
   const TOPIC_ICON = { all: 'grid', behavioral: 'users', markets: 'globe', finance: 'briefcase', investments: 'pie', quant: 'sigma', coding: 'code', brainteasers: 'bulb' };
+  const TOPIC_BLURB = {
+    all: 'A bit of everything',
+    behavioral: 'Fit, motivation, teamwork',
+    markets: 'Rates, FX, the news',
+    finance: 'Bonds, pricing, valuation',
+    investments: 'Portfolios and risk',
+    quant: 'Probability, stats, options',
+    coding: 'Python and algorithms',
+    brainteasers: 'Puzzles and estimates',
+  };
   function renderSetup() {
     const count = (id) => D.questions.filter((q) => id === 'all' || q.topic === id).length;
     $('#ivTracks').innerHTML = [{ id: 'all', name: 'Mixed' }, ...D.topics].map((t) => {
       const on = t.id === cfg.topic;
       return `<button class="topic-opt ${on ? 'is-active' : ''}" data-t="${t.id}" data-topic="${t.id}" role="radio" aria-checked="${on}">
         ${icon(TOPIC_ICON[t.id] || 'book')}<span class="topic-opt__name">${esc(t.name)}</span><span class="topic-opt__n" title="${count(t.id)} questions">${count(t.id)}</span>
+        <span class="topic-opt__blurb">${esc(TOPIC_BLURB[t.id] || '')}</span>
       </button>`;
     }).join('');
 
